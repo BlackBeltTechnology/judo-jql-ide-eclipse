@@ -236,6 +236,7 @@
       <import plugin="org.eclipse.xtext.ui.codetemplates.ui"/>
       <import plugin="org.eclipse.xtext.ui.shared"/>
       <import plugin="hu.blackbelt.judo.meta.jql.model"/>
+      <import plugin="hu.blackbelt.judo.meta.expression.model"/>
       <import plugin="hu.blackbelt.judo.meta.jql.ide.common"/>
       <import plugin="hu.blackbelt.judo.meta.jql.ide.ui"/>
    </requires>

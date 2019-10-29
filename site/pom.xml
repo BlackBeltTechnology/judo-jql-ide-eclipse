@@ -10,10 +10,10 @@
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>hu.blackbelt.judo.meta.jql.site</artifactId>
+    <artifactId>hu.blackbelt.judo.jql.ide.site</artifactId>
     <packaging>eclipse-repository</packaging>
-    <name>Judo :: Jql :: Model :: Eclipse update site</name>
-    <description>Judo Jql model Update Site</description>
+    <name>Judo :: Jql :: IDE :: Eclipse update site</name>
+    <description>Judo Jql IDE Eclipse Update Site</description>
 
 
     <profiles>
@@ -44,16 +44,17 @@
                                     <token>(repository-reference\ location\=\")(.*?)(judo-meta-esm\/)(.*?)(\")</token>
                                     <value>repository-reference location="$2$3${judo-meta-esm-version}"</value>
                                 </replacement>
-                                <!-- PSM-->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-psm\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-psm-version}"</value>
-                                </replacement>
                                  <!-- Expression-->
                                 <replacement>
                                     <token>(repository-reference\ location\=\")(.*?)(judo-meta-expression\/)(.*?)(\")</token>
                                     <value>repository-reference location="$2$3${judo-meta-expression-version}"</value>
                                 </replacement>
+                                <!-- JQL-->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-jql\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-jql-version}"</value>
+                                </replacement>
+
                             </replacements>
                             <regex>true</regex>
                         </configuration>
