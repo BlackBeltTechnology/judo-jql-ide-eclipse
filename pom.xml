@@ -92,7 +92,7 @@
 		<emf-genmodel-generator-version>1.0.0.develop_00023</emf-genmodel-generator-version>
 		<judo-genmodel-generator-version>1.0.0.develop_00017</judo-genmodel-generator-version>
 
-        <judo-meta-jql-version>1.0.0.feature_JNG_292_Extend_JQL_Grammar_00044</judo-meta-jql-version>
+        <judo-meta-jql-version>1.0.0.20191111_125212_5227867_feature_JNG_735_Move_judo_meta_jql_Sirius_elements</judo-meta-jql-version>
         <judo-meta-esm-version>1.1.0.20191025_201354_0da09c6_develop</judo-meta-esm-version>
         <judo-meta-expression-version>1.0.0.20191029_152727_8a176e4_develop</judo-meta-expression-version>
 
