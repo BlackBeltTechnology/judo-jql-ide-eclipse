@@ -37,8 +37,8 @@
 	<dependencies>
 	<dependency>
 		<groupId>hu.blackbelt.judo.meta</groupId>
-		<artifactId>hu.blackbelt.judo.meta.jql.ide</artifactId>
-		<version>1.0.0-SNAPSHOT</version>
+		<artifactId>hu.blackbelt.judo.meta.jql.ide.ui</artifactId>
+		<version>${judo-meta-jql-version}</version>
 	</dependency>
 	</dependencies>
 </project>
