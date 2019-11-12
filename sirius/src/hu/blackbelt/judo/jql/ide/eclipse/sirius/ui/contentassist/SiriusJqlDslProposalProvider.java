@@ -23,11 +23,14 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	public void complete_Feature(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
 		EObject currentElem = getCurrentElem(context);
-		currentElem.eContainer().eContainer().eContents().forEach(elem -> {			
-			acceptor.accept(createCompletionProposal(((NamedElement)elem).getName(), context));
+		currentElem.eContainer().eContainer().eContents().forEach(elem -> {	
+			if (elem instanceof NamedElement) {
+				acceptor.accept(createCompletionProposal(((NamedElement)elem).getName(), context));	
+			}			
 		});
 	}
-
+	
+	
 	@Override
 	public void completeAssignment(Assignment assignment, ContentAssistContext contentAssistContext,
 			ICompletionProposalAcceptor acceptor) {
