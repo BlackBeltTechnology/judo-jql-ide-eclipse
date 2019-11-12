@@ -18,7 +18,7 @@ import org.eclipse.xtext.ui.shared.SharedStateModule;
 public class Activator extends AbstractUIPlugin {
 
 	// The plug-in ID
-	public static final String PLUGIN_ID = "hu.blackbelt.judo.meta.jql.ide.sirius"; //$NON-NLS-1$
+	public static final String PLUGIN_ID = "hu.blackbelt.judo.jql.ide.eclipse.sirius"; //$NON-NLS-1$
 
 	// The shared instance
 	private static Activator plugin;

@@ -8,16 +8,16 @@
    </feature>
    <category-def name="jql" label="Judo Jql IDE Eclipse">
       <description>
-         Judo Jql Model Update Site: contains all features in this build.
+         Judo Jql IDE Eclipse Update Site: contains all features in this build.
       </description>
    </category-def>
 
    <feature id="hu.blackbelt.judo.jql.ide.eclipse.feature.source">
       <category name="jql_source"/>
    </feature>
-   <category-def name="jql_source" label="Judo Jql IDE Eclipsel Source">
+   <category-def name="jql_source" label="Judo Jql IDE Eclipse Source">
       <description>
-         Judo Jql Model source code.
+         Judo Jql IDE Eclipse source code.
       </description>
    </category-def>
 
