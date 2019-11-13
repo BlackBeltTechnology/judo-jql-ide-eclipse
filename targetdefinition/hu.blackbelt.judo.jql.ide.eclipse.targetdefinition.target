@@ -110,9 +110,9 @@
 		  <unit id="org.eclipse.eef.sdk.feature.feature.group" version="2.1.2.201903071543"/>
 	  </location>
 	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://nexus.blackbelt.cloud/repository/p2-judo/judo-meta-jql/1.0.0.20191111_125212_5227867_feature_JNG_735_Move_judo_meta_jql_Sirius_elements"/>
-		  <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20191111_125212_5227867_feature_JNG_735_Move_judo_meta_jql_Sirius_elements"/>
-		  <unit id="hu.blackbelt.judo.meta.jql.ide.feature.feature.group" version="1.0.0.20191111_125212_5227867_feature_JNG_735_Move_judo_meta_jql_Sirius_elements"/>
+		  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-jql/1.0.0.20191112_164935_2d7c4d3_develop"/>
+		  <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20191112_164935_2d7c4d3_develop"/>
+		  <unit id="hu.blackbelt.judo.meta.jql.ide.feature.feature.group" version="1.0.0.20191112_164935_2d7c4d3_develop"/>
 	  </location>	  
 	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
 		  <repository location="https://nexus.blackbelt.cloud/repository/p2-judo/judo-meta-esm/1.1.0.20191025_201354_0da09c6_develop"/>
