@@ -35,5 +35,10 @@
 		</plugins>
 	</build>
 	<dependencies>
+	<dependency>
+		<groupId>hu.blackbelt.judo.meta</groupId>
+		<artifactId>hu.blackbelt.judo.meta.jql.ide.ui</artifactId>
+		<version>${judo-meta-jql-version}</version>
+	</dependency>
 	</dependencies>
 </project>

@@ -20,8 +20,8 @@ import org.eclipse.swt.widgets.Control;
 
 import com.google.inject.Injector;
 
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.JqlSiriusLanguageInjector;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui.JqlSiriusWidget;
-import hu.blackbelt.judo.meta.jql.ui.sirius.JqlSiriusLanguageInjector;
 
 public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleManager {
 
