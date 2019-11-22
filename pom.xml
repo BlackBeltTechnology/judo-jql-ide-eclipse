@@ -94,6 +94,7 @@
         <emf-genmodel-generator-version>1.0.0.develop_00023</emf-genmodel-generator-version>
         <judo-genmodel-generator-version>1.0.0.develop_00017</judo-genmodel-generator-version>
 
+        <judo-tatami-version>1.0.0.20191119_162744_208b160_feature_JNG_639_Aggregate_p2_repository_in_Tatami</judo-tatami-version>
         <judo-meta-jql-version>1.0.0.20191112_164935_2d7c4d3_develop</judo-meta-jql-version>
         <judo-meta-esm-version>1.1.0.20191025_201354_0da09c6_develop</judo-meta-esm-version>
         <judo-meta-expression-version>1.0.0.20191029_152727_8a176e4_develop</judo-meta-expression-version>

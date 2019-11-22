@@ -49,33 +49,28 @@
 
                                 <!-- JQL version -->
                                 <replacement>
-                                    <token>(hu.blackbelt.judo.meta.jql..feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
-                                    <value>$1${judo-meta-jql-version}"/&gt;</value>
-                                </replacement>
-                                <replacement>
-                                    <token>(judo-meta-jql\/)(.*)(\"\/&gt;)</token>
+                                    <token>(hu.blackbelt.judo.meta.jql.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-jql-version}"/&gt;</value>
                                 </replacement>
 
                                  <!-- ESM version -->
                                 <replacement>
-                                    <token>(hu.blackbelt.judo.meta.esm..feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
-                                    <value>$1${judo-meta-esm-version}"/&gt;</value>
-                                </replacement>
-                                <replacement>
-                                    <token>(judo-meta-esm\/)(.*)(\"\/&gt;)</token>
+                                    <token>(hu.blackbelt.judo.meta.esm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-esm-version}"/&gt;</value>
                                 </replacement>
 
                                 <!-- Expression version -->
                                 <replacement>
-                                    <token>(hu.blackbelt.judo.meta.expression..feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <token>(hu.blackbelt.judo.meta.expression.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-expression-version}"/&gt;</value>
                                 </replacement>
+
+                                <!-- tatami version -->
                                 <replacement>
-                                    <token>(judo-meta-expression\/)(.*)(\"\/&gt;)</token>
-                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
-                                </replacement>     
+                                    <token>(judo-tatami\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-tatami-version}"/&gt;</value>
+                                </replacement>
+
                             </replacements>
                             <regex>true</regex>
                         </configuration>

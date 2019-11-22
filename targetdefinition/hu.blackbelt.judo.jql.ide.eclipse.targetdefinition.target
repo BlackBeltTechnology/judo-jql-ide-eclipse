@@ -109,19 +109,19 @@
 		  <repository location="https://download.eclipse.org/modeling/emft/eef/updates/releases/2.1/"/>
 		  <unit id="org.eclipse.eef.sdk.feature.feature.group" version="2.1.2.201903071543"/>
 	  </location>
+
 	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-jql/1.0.0.20191112_164935_2d7c4d3_develop"/>
-		  <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20191112_164935_2d7c4d3_develop"/>
-		  <unit id="hu.blackbelt.judo.meta.jql.ide.feature.feature.group" version="1.0.0.20191112_164935_2d7c4d3_develop"/>
-	  </location>	  
-	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://nexus.blackbelt.cloud/repository/p2-judo/judo-meta-esm/1.1.0.20191025_201354_0da09c6_develop"/>
+      	  <repository location="https://nexus.judo.technology/repository/p2/judo-tatami/1.0.0.20191119_162744_208b160_feature_JNG_639_Aggregate_p2_repository_in_Tatami"/>
+		  <unit id="hu.blackbelt.judo.meta.jql.feature.feature.group" version="1.0.0.20191016_092449_edf1d62_develop"/>
 		  <unit id="hu.blackbelt.judo.meta.esm.feature.feature.group" version="1.1.0.20191025_201354_0da09c6_develop"/>
-	  </location>	  
- 	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-		  <repository location="https://nexus.blackbelt.cloud/repository/p2-judo/judo-meta-expression/1.0.0.20191029_152727_8a176e4_develop"/>
 		  <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="1.0.0.20191029_152727_8a176e4_develop"/>
 	  </location>
+
+	  <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
+   		  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-jql/1.0.0.20191112_164935_2d7c4d3_develop"/>
+   		  <unit id="hu.blackbelt.judo.meta.jql.ide.feature.feature.group" version="1.0.0.20191112_164935_2d7c4d3_develop"/>
+   	  </location>
+
   </locations>
   <targetJRE path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.8"/>
 </target>
