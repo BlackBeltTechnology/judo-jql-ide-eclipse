@@ -39,6 +39,12 @@
                         <configuration>
                             <file>${project.basedir}/category.xml</file>
                             <replacements>
+                                <!-- Epsilon Runtime -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(epsilon-runtime-eclipse\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${epsilon-runtime-eclipse-version}"</value>
+                                </replacement>
+
                                 <!-- ESM-->
                                 <replacement>
                                     <token>(repository-reference\ location\=\")(.*?)(judo-meta-esm\/)(.*?)(\")</token>
