@@ -37,17 +37,39 @@
                         <configuration>
                             <file>${project.basedir}/${project.artifactId}.target</file>
                             <replacements>
-		                      <!-- Epsilon Runtime -->
-		                      <replacement>
-		                          <token>(hu.blackbelt.epsilon.runtime.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
-		                          <value>$1${epsilon-runtime-eclipse-version}"/&gt;</value>
-		                      </replacement>
-		                      <replacement>
-		                          <token>(epsilon-runtime-eclipse\/)(.*)(\"\/&gt;)</token>
-		                          <value>$1${epsilon-runtime-eclipse-version}"/&gt;</value>
-		                      </replacement>
-		                        
-                                <!-- JQL version -->
+                              <!-- EMF Genmodel Generator -->
+                              <!--
+                              <replacement>
+                                  <token>(hu.blackbelt.eclipse.emf.genmodel.generator.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                  <value>$1${emf-genmodel-generator-version}"/&gt;</value>
+                              </replacement>
+                              <replacement>
+                                  <token>(emf-genmodel-generator\/)(.*)(\"\/&gt;)</token>
+                                  <value>$1${emf-genmodel-generator-version}"/&gt;</value>
+                              </replacement>
+                              -->
+                              <!-- Judo Genmodel Generator -->
+                              <!--
+                              <replacement>
+                                  <token>(hu.blackbelt.judo.eclipse.emf.genmodel.generator.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                  <value>$1${judo-genmodel-generator-version}"/&gt;</value>
+                              </replacement>
+                              <replacement>
+                                  <token>(judo-genmodel-generator\/)(.*)(\"\/&gt;)</token>
+                                  <value>$1${judo-genmodel-generator-version}"/&gt;</value>
+                              </replacement>
+                              -->
+                              <!-- Epsilon Runtime -->
+                              <replacement>
+                                  <token>(hu.blackbelt.epsilon.runtime.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                  <value>$1${epsilon-runtime-eclipse-version}"/&gt;</value>
+                              </replacement>
+                              <replacement>
+                                  <token>(epsilon-runtime-eclipse\/)(.*)(\"\/&gt;)</token>
+                                  <value>$1${epsilon-runtime-eclipse-version}"/&gt;</value>
+                              </replacement>
+
+                              <!-- JQL version -->
                                 <replacement>
                                     <token>(hu.blackbelt.judo.meta.jql.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-jql-version}"/&gt;</value>
@@ -60,8 +82,8 @@
                                     <token>(judo-meta-jql\/)(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-jql-version}"/&gt;</value>
                                 </replacement>
-
-                                 <!-- ESM version -->
+                                
+                                <!-- ESM version -->
                                 <replacement>
                                     <token>(hu.blackbelt.judo.meta.esm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-esm-version}"/&gt;</value>
@@ -71,15 +93,34 @@
                                     <value>$1${judo-meta-esm-version}"/&gt;</value>
                                 </replacement>
 
+                                <!-- Measure version -->
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.measure.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-measure-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(judo-meta-measure\/)(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-measure-version}"/&gt;</value>
+                                </replacement>
+                                
                                 <!-- Expression version -->
                                 <replacement>
                                     <token>(hu.blackbelt.judo.meta.expression.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-expression-version}"/&gt;</value>
                                 </replacement>
                                 <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.adapter.esm.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
+                                    <token>(hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group\"\ version\=\")(.*)(\"\/&gt;)</token>
+                                    <value>$1${judo-meta-expression-version}"/&gt;</value>
+                                </replacement>
+                                <replacement>
                                     <token>(judo-meta-expression\/)(.*)(\"\/&gt;)</token>
                                     <value>$1${judo-meta-expression-version}"/&gt;</value>
-                                </replacement>     
+                                </replacement>
+                                
                             </replacements>
                             <regex>true</regex>
                         </configuration>

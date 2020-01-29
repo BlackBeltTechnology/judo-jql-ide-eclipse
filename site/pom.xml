@@ -39,26 +39,47 @@
                         <configuration>
                             <file>${project.basedir}/category.xml</file>
                             <replacements>
+                                <!-- EMF Genmodel Generator -->
+                                <!--
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(emf-genmodel-generator\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${emf-genmodel-generator-version}"</value>
+                                </replacement>
+                                -->
+                                <!-- Judo Genmodel Generator -->
+                                <!--
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-genmodel-generator\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-genmodel-generator-version}"</value>
+                                </replacement>
+                                -->
                                 <!-- Epsilon Runtime -->
                                 <replacement>
                                     <token>(repository-reference\ location\=\")(.*?)(epsilon-runtime-eclipse\/)(.*?)(\")</token>
                                     <value>repository-reference location="$2$3${epsilon-runtime-eclipse-version}"</value>
                                 </replacement>
-
-                                <!-- ESM-->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-esm\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-esm-version}"</value>
-                                </replacement>
-                                 <!-- Expression-->
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-expression\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-meta-expression-version}"</value>
-                                </replacement>
                                 <!-- JQL-->
                                 <replacement>
                                     <token>(repository-reference\ location\=\")(.*?)(judo-meta-jql\/)(.*?)(\")</token>
                                     <value>repository-reference location="$2$3${judo-meta-jql-version}"</value>
+                                </replacement>
+
+                                <!-- ESM -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-esm\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-esm-version}"</value>
+                                </replacement>
+
+                                <!-- Measure -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-measure\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-measure-version}"</value>
+                                </replacement>
+
+                                <!-- Expression -->
+                                <replacement>
+                                    <token>(repository-reference\ location\=\")(.*?)(judo-meta-expression\/)(.*?)(\")</token>
+                                    <value>repository-reference location="$2$3${judo-meta-expression-version}"</value>
                                 </replacement>
 
                             </replacements>
@@ -125,7 +146,16 @@
                             <associateSites>
                                 <site>http://download.eclipse.org/epsilon/updates/</site>
                                 <site>http://download.eclipse.org/modeling/tmf/xtext/updates/composite/releases/</site>
+                                <!--
+                                <site>https://nexus.judo.technology/repository/p2/emf-genmodel-generator/${emf-genmodel-generator-version}</site>
+                                <site>https://nexus.judo.technology/repository/p2/judo-genmodel-generator/${judo-genmodel-generator-version}</site>
+                                -->
                                 <site>https://nexus.judo.technology/repository/p2/epsilon-runtime-eclipse/${epsilon-runtime-eclipse-version}/</site>
+                                <site>https://nexus.judo.technology/repository/p2/epsilon-runtime-eclipse/${epsilon-runtime-eclipse-version}</site>
+                                <site>https://nexus.judo.technology/repository/p2/judo-meta-jql/${judo-meta-jql-version}</site>
+                                <site>https://nexus.judo.technology/repository/p2/judo-meta-esm/${judo-meta-esm-version}</site>
+                                <site>https://nexus.judo.technology/repository/p2/judo-meta-measure/${judo-meta-measure-version}</site>
+                                <site>https://nexus.judo.technology/repository/p2/judo-meta-expression/${judo-meta-expression-version}</site>
                             </associateSites>
                         </configuration>
                     </execution>
