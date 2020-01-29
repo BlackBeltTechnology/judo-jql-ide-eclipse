@@ -15,7 +15,7 @@ import org.eclipse.sirius.common.interpreter.api.IVariableManager;
 public class JqlSiriusEefLifecycleManagerProvider implements IEEFLifecycleManagerProvider {
 
 	private static final Set<String> EXPRESSION_WIDGET_IDS = new HashSet<>(
-			Arrays.asList("getterExpression", "setterExpression"));
+			Arrays.asList("getterExpression", "defaultExpression", "rangeExpression", "filterExpression"));
 
 	@Override
 	public boolean canHandle(EEFControlDescription controlDescription) {
