@@ -62,7 +62,7 @@ public class JqlSiriusWidget {
 		editor = embeddedEditorFactory.newEditor(this.editedResourceProvider).withParent(parent);
 		editor.getViewer().setData("self", self);
 		StyledText textWidget = editor.getViewer().getTextWidget();
-		GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, false);
+		GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, true);
 		gridData.heightHint = lineCount * textWidget.getLineHeight();
 		gridData.widthHint = 300;
 		gridData.horizontalIndent = 0;

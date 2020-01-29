@@ -1,8 +1,11 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.internal;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 import org.eclipse.eef.EEFControlDescription;
 import org.eclipse.eef.EEFCustomWidgetDescription;
-import org.eclipse.eef.EEFCustomWidgetStyle;
 import org.eclipse.eef.core.api.EditingContextAdapter;
 import org.eclipse.eef.ide.ui.api.widgets.IEEFLifecycleManager;
 import org.eclipse.eef.ide.ui.api.widgets.IEEFLifecycleManagerProvider;
@@ -11,11 +14,14 @@ import org.eclipse.sirius.common.interpreter.api.IVariableManager;
 
 public class JqlSiriusEefLifecycleManagerProvider implements IEEFLifecycleManagerProvider {
 
-	private static final String SUPPORTED_ID = "jqlExpression";
+	private static final Set<String> EXPRESSION_WIDGET_IDS = new HashSet<>(
+			Arrays.asList("getterExpression", "setterExpression"));
 
 	@Override
 	public boolean canHandle(EEFControlDescription controlDescription) {
-		return SUPPORTED_ID.equals(controlDescription.getIdentifier());
+		return controlDescription instanceof EEFCustomWidgetDescription 
+				&& controlDescription.getIdentifier() != null 
+				&& EXPRESSION_WIDGET_IDS.contains(controlDescription.getIdentifier());
 	}
 
 	@Override

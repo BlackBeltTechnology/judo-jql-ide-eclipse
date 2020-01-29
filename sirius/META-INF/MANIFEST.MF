@@ -21,7 +21,8 @@ Require-Bundle: org.eclipse.ui;bundle-version="3.113.0",
  org.eclipse.xtend.lib.macro,
  org.eclipse.xtext.ui.shared,
  hu.blackbelt.judo.meta.esm.model,
- org.eclipse.ui.workbench
+ org.eclipse.ui.workbench,
+ hu.blackbelt.judo.meta.jql.model
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy
