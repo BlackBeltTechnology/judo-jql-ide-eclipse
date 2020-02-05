@@ -65,7 +65,12 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	@Override
 	public void refresh() {
+		if (widget.isDirty()) {
+			commit(widget.getText());
+			widget.resetDirty();
+		}
 		controller.refresh();
+		setEnabled(super.isEnabled());
 	}
 
 	@Override
@@ -81,6 +86,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	public void aboutToBeHidden() {
 		if (widget.isDirty()) {
 			commit(widget.getText());
+			widget.resetDirty();
 		}
 
 		controller.removeValueConsumer();
