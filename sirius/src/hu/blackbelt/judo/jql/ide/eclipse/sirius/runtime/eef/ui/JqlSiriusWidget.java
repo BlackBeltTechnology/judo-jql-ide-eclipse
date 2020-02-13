@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui;
 
+import org.eclipse.eef.core.api.EditingContextAdapter;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.text.IDocumentExtension4;
 import org.eclipse.swt.SWT;
@@ -14,6 +15,13 @@ import org.eclipse.xtext.ui.editor.embedded.EmbeddedEditorModelAccess;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 
+import hu.blackbelt.judo.meta.esm.structure.DataFeature;
+import hu.blackbelt.judo.meta.esm.structure.DataMember;
+import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
+import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
+import hu.blackbelt.judo.meta.esm.structure.StaticData;
+import hu.blackbelt.judo.meta.esm.structure.StaticNavigation;
+
 public class JqlSiriusWidget {
 
 	@Inject
@@ -26,14 +34,60 @@ public class JqlSiriusWidget {
 	private EmbeddedEditorModelAccess editorAccess;
 	private JqlSiriusEditedResourceProvider editedResourceProvider;
 	private EObject self;
+	private EditingContextAdapter editingContextAdapter;
+
 
 	private long modificationStamp = IDocumentExtension4.UNKNOWN_MODIFICATION_STAMP;
 
-	public JqlSiriusWidget(EObject self, Composite parent, Injector injector) {
+	public JqlSiriusWidget(EObject self, Composite parent, Injector injector, 
+			EditingContextAdapter editingContextAdapter) {
 		this.self = self;
 		this.injector = injector;
-		injector.injectMembers(this);
+		this.editingContextAdapter = editingContextAdapter;
 
+		editingContextAdapter.performModelChange( () -> {
+
+			if (self instanceof RelationFeature) {
+				RelationFeature relation = (RelationFeature) self;
+				if (relation.getDefaultExpression() == null) {
+					relation.setDefaultExpression("");					
+				}
+				if (relation.getRangeExpression() == null) {
+					relation.setRangeExpression("");					
+				}
+			};
+
+			if (self instanceof DataFeature) {
+				DataFeature relation = (DataFeature) self;
+				if (relation.getDefaultExpression()== null) {
+					relation.setDefaultExpression("");
+				}
+			};
+
+			if (self instanceof StaticNavigation) {
+				StaticNavigation navigation = (StaticNavigation) self;
+				if (navigation.getGetterExpression() == null) {
+					navigation.setGetterExpression("");					
+				}
+			} else if (self instanceof StaticData) {
+				StaticData staticData = (StaticData) self;
+				if (staticData.getGetterExpression() == null) {
+					staticData.setGetterExpression("");					
+				}
+			} else if (self instanceof OneWayRelationMember) {
+				OneWayRelationMember relation = (OneWayRelationMember) self;
+				if (relation.getGetterExpression() == null) {
+					relation.setGetterExpression("");
+				}
+			} else if (self instanceof DataMember) {
+				DataMember relation = (DataMember) self;
+				if (relation.getGetterExpression() == null) {
+					relation.setGetterExpression("");
+				}
+			}		
+		});
+
+		injector.injectMembers(this);		
 		createEditor(parent);
 	}
 
