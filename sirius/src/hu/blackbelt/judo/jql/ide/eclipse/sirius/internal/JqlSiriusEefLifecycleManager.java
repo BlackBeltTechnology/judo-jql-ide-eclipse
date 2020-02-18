@@ -19,6 +19,10 @@ import org.eclipse.eef.ide.ui.internal.widgets.EEFStyledTextStyleCallback;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.sirius.common.interpreter.api.IInterpreter;
 import org.eclipse.sirius.common.interpreter.api.IVariableManager;
+import org.eclipse.swt.events.ControlEvent;
+import org.eclipse.swt.events.ControlListener;
+import org.eclipse.swt.events.FocusEvent;
+import org.eclipse.swt.events.FocusListener;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 
@@ -79,6 +83,17 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 			widget.setValue((String)newValue);
 		};
 		controller.onNewValue(newValueConsumer);
+		widget.getControl().addFocusListener(new FocusListener() {
+			
+			@Override
+			public void focusLost(FocusEvent e) {
+				refresh();
+			}
+			
+			@Override
+			public void focusGained(FocusEvent e) {
+			}
+		});
 		super.aboutToBeShown();
 	}
 
