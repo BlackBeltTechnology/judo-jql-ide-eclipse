@@ -34,58 +34,12 @@ public class JqlSiriusWidget {
 	private EmbeddedEditorModelAccess editorAccess;
 	private JqlSiriusEditedResourceProvider editedResourceProvider;
 	private EObject self;
-	private EditingContextAdapter editingContextAdapter;
-
 
 	private long modificationStamp = IDocumentExtension4.UNKNOWN_MODIFICATION_STAMP;
 
-	public JqlSiriusWidget(EObject self, Composite parent, Injector injector, 
-			EditingContextAdapter editingContextAdapter) {
+	public JqlSiriusWidget(EObject self, Composite parent, Injector injector) {
 		this.self = self;
 		this.injector = injector;
-		this.editingContextAdapter = editingContextAdapter;
-
-		editingContextAdapter.performModelChange( () -> {
-
-			if (self instanceof RelationFeature) {
-				RelationFeature relation = (RelationFeature) self;
-				if (relation.getDefaultExpression() == null) {
-					relation.setDefaultExpression("");					
-				}
-				if (relation.getRangeExpression() == null) {
-					relation.setRangeExpression("");					
-				}
-			};
-
-			if (self instanceof DataFeature) {
-				DataFeature relation = (DataFeature) self;
-				if (relation.getDefaultExpression()== null) {
-					relation.setDefaultExpression("");
-				}
-			};
-
-			if (self instanceof StaticNavigation) {
-				StaticNavigation navigation = (StaticNavigation) self;
-				if (navigation.getGetterExpression() == null) {
-					navigation.setGetterExpression("");					
-				}
-			} else if (self instanceof StaticData) {
-				StaticData staticData = (StaticData) self;
-				if (staticData.getGetterExpression() == null) {
-					staticData.setGetterExpression("");					
-				}
-			} else if (self instanceof OneWayRelationMember) {
-				OneWayRelationMember relation = (OneWayRelationMember) self;
-				if (relation.getGetterExpression() == null) {
-					relation.setGetterExpression("");
-				}
-			} else if (self instanceof DataMember) {
-				DataMember relation = (DataMember) self;
-				if (relation.getGetterExpression() == null) {
-					relation.setGetterExpression("");
-				}
-			}		
-		});
 
 		injector.injectMembers(this);		
 		createEditor(parent);

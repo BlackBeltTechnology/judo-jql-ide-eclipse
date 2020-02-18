@@ -59,7 +59,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	@Override
 	protected void createMainControl(Composite parent, IEEFFormContainer formContainer) {
-		widget = new JqlSiriusWidget(self, parent, injector, editingContextAdapter);
+		widget = new JqlSiriusWidget(self, parent, injector);
 		controller = new JqlSiriusController(description, variableManager, interpreter, editingContextAdapter);
 	}
 
