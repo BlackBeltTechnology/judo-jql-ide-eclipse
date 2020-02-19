@@ -7,6 +7,7 @@ import org.osgi.framework.BundleContext;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.module.SiriusJqlDslRuntimeModule;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.module.SiriusJqlDslUiModule;
 import hu.blackbelt.judo.meta.jql.JqlDslRuntimeModule;
 import org.eclipse.xtext.ui.shared.SharedStateModule;
@@ -55,7 +56,7 @@ public class Activator extends AbstractUIPlugin {
 
 	protected Injector createInjector() {
 		try {
-			com.google.inject.Module runtimeModule = new JqlDslRuntimeModule();
+			com.google.inject.Module runtimeModule = new SiriusJqlDslRuntimeModule();
 			com.google.inject.Module sharedStateModule = new SharedStateModule();
 			com.google.inject.Module uiModule = new SiriusJqlDslUiModule(this);
 			com.google.inject.Module mergedModule = Modules2.mixin(runtimeModule, sharedStateModule, uiModule);

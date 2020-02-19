@@ -26,3 +26,8 @@ Require-Bundle: org.eclipse.ui;bundle-version="3.113.0",
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy
+Import-Package: hu.blackbelt.judo.meta.expression,
+ hu.blackbelt.judo.meta.expression.adapters,
+ hu.blackbelt.judo.meta.expression.adapters.esm,
+ hu.blackbelt.judo.meta.expression.builder.jql,
+ hu.blackbelt.judo.meta.expression.support
