@@ -2,6 +2,7 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui;
 
 import org.eclipse.eef.core.api.EditingContextAdapter;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.text.IDocumentExtension4;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.StyledText;
@@ -75,6 +76,7 @@ public class JqlSiriusWidget {
 		gridData.widthHint = 300;
 		gridData.horizontalIndent = 0;
 		textWidget.setLayoutData(gridData);
+		textWidget.setFont(JFaceResources.getTextFont());
 		editorAccess = editor.createPartialEditor(true);
 	}
 
