@@ -23,6 +23,8 @@ import org.eclipse.swt.events.ControlEvent;
 import org.eclipse.swt.events.ControlListener;
 import org.eclipse.swt.events.FocusEvent;
 import org.eclipse.swt.events.FocusListener;
+import org.eclipse.swt.events.KeyEvent;
+import org.eclipse.swt.events.KeyListener;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 
@@ -87,11 +89,29 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 			
 			@Override
 			public void focusLost(FocusEvent e) {
-				refresh();
+				if (widget.isDirty()) {
+					commit(widget.getText());
+					widget.resetDirty();
+				}
 			}
 			
 			@Override
 			public void focusGained(FocusEvent e) {
+			}
+		});
+		
+		widget.getControl().addKeyListener(new KeyListener() {
+			
+			@Override
+			public void keyReleased(KeyEvent e) {
+				if (widget.isDirty()) {
+					commit(widget.getText());
+					widget.resetDirty();
+				}
+			}
+			
+			@Override
+			public void keyPressed(KeyEvent e) {
 			}
 		});
 		super.aboutToBeShown();
