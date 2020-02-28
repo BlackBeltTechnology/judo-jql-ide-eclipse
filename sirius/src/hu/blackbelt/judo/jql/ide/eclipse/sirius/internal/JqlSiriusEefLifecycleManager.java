@@ -11,6 +11,8 @@ import org.eclipse.eef.common.ui.api.IEEFFormContainer;
 import org.eclipse.eef.core.api.EEFExpressionUtils;
 import org.eclipse.eef.core.api.EditingContextAdapter;
 import org.eclipse.eef.core.api.controllers.IEEFWidgetController;
+import org.eclipse.eef.core.api.controllers.IInvalidValidationRuleResult;
+import org.eclipse.eef.core.api.controllers.IValidationRuleResult;
 import org.eclipse.eef.core.api.utils.EvalFactory;
 import org.eclipse.eef.ide.ui.api.widgets.AbstractEEFWidgetLifecycleManager;
 import org.eclipse.eef.ide.ui.api.widgets.EEFStyleHelper;
@@ -25,6 +27,8 @@ import org.eclipse.swt.events.FocusEvent;
 import org.eclipse.swt.events.FocusListener;
 import org.eclipse.swt.events.KeyEvent;
 import org.eclipse.swt.events.KeyListener;
+import org.eclipse.swt.events.ModifyEvent;
+import org.eclipse.swt.events.ModifyListener;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 
@@ -81,40 +85,22 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	@Override
 	public void aboutToBeShown() {
+		super.aboutToBeShown();
+
 		newValueConsumer = (newValue) -> {
-			widget.setValue((String)newValue);
+			widget.setValue((String) newValue);
 		};
 		controller.onNewValue(newValueConsumer);
-		widget.getControl().addFocusListener(new FocusListener() {
+		widget.getTextWidget().addModifyListener(new ModifyListener() {
 			
 			@Override
-			public void focusLost(FocusEvent e) {
+			public void modifyText(ModifyEvent e) {
 				if (widget.isDirty()) {
 					commit(widget.getText());
 					widget.resetDirty();
 				}
 			}
-			
-			@Override
-			public void focusGained(FocusEvent e) {
-			}
-		});
-		
-		widget.getControl().addKeyListener(new KeyListener() {
-			
-			@Override
-			public void keyReleased(KeyEvent e) {
-				if (widget.isDirty()) {
-					commit(widget.getText());
-					widget.resetDirty();
-				}
-			}
-			
-			@Override
-			public void keyPressed(KeyEvent e) {
-			}
-		});
-		super.aboutToBeShown();
+		});		
 	}
 
 	@Override
