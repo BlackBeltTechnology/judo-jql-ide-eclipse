@@ -8,7 +8,12 @@ import org.eclipse.xtext.ui.editor.XtextSourceViewer;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 import org.eclipse.xtext.ui.editor.contentassist.ICompletionProposalAcceptor;
 
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
+import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
+import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvider;
 
 public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider {
@@ -22,12 +27,16 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	@Override
 	public void complete_Feature(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		EObject currentElem = getCurrentElem(context);
-		currentElem.eContainer().eContents().forEach(elem -> {	
-			if (elem instanceof NamedElement) {
-				acceptor.accept(createCompletionProposal(((NamedElement)elem).getName(), context));	
-			}			
-		});
+		EObject currentElem = getCurrentElem(context).eContainer();
+		if (currentElem instanceof TransferObjectType) {
+			EntityType currentEntity = ResourceHelper.getCurrentEntity((TransferObjectType)currentElem);
+			currentEntity.eContents().forEach(elem -> {	
+				if (elem instanceof PrimitiveTypedElement || elem instanceof ReferenceTypedElement) {
+					acceptor.accept(createCompletionProposal(((NamedElement)elem).getName(), context));	
+				}			
+			});
+
+		}
 	}
 	
 	

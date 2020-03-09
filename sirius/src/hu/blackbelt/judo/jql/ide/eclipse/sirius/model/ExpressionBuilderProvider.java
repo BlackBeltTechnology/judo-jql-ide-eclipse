@@ -4,6 +4,8 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
+import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilder;
@@ -31,8 +33,12 @@ public class ExpressionBuilderProvider {
 		return expressionBuilder;
 	}
 
-	public Expression createExpression(EObject currentElem, JqlExpression jqlExpression) {
-		return expressionBuilder.createExpression(currentElem, jqlExpression);		
+	public Expression createExpression(EntityType currentEntity, JqlExpression jqlExpression) {
+		return expressionBuilder.createExpression(currentEntity, jqlExpression);		
+	}
+	
+	public EsmModelAdapter getModelAdapter() {
+		return modelAdapter;
 	}
 
 }
