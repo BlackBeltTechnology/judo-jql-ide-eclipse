@@ -12,6 +12,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.xtext.ui.editor.embedded.EmbeddedEditor;
 import org.eclipse.xtext.ui.editor.embedded.EmbeddedEditorFactory;
 import org.eclipse.xtext.ui.editor.embedded.EmbeddedEditorModelAccess;
+import org.eclipse.xtext.ui.editor.model.XtextDocument;
 
 import com.google.inject.Inject;
 import com.google.inject.Injector;
@@ -38,12 +39,15 @@ public class JqlSiriusWidget {
 
 	private long modificationStamp = IDocumentExtension4.UNKNOWN_MODIFICATION_STAMP;
 
+	private Composite parent;
+
 	public JqlSiriusWidget(EObject self, Composite parent, Injector injector) {
 		this.self = self;
+		this.parent = parent;
 		this.injector = injector;
 
 		injector.injectMembers(this);		
-		createEditor(parent);
+		createEditor();
 	}
 
 	public void setValue(String newValue) {
@@ -51,7 +55,6 @@ public class JqlSiriusWidget {
 			this.editorAccess.updateModel(newValue);
 			resetDirty();
 		}
-		
 	}
 
 	public void resetDirty() {
@@ -65,21 +68,27 @@ public class JqlSiriusWidget {
 	public boolean isDirty() {
 		return modificationStamp != -1 && modificationStamp != retrieveModificationStamp();
 	}
-
-	private void createEditor(Composite parent) {
-		editedResourceProvider = new JqlSiriusEditedResourceProvider(self, injector);
-		editor = embeddedEditorFactory.newEditor(this.editedResourceProvider).withParent(parent);
-		editor.getViewer().setData("self", self);
-		StyledText textWidget = editor.getViewer().getTextWidget();
-		GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, true);
-		gridData.heightHint = lineCount * textWidget.getLineHeight();
-		gridData.widthHint = 300;
-		gridData.horizontalIndent = 0;
-		textWidget.setLayoutData(gridData);
-		textWidget.setFont(JFaceResources.getTextFont());
-		editorAccess = editor.createPartialEditor(true);
+	
+	public boolean isNew() {
+		return modificationStamp == -1;
 	}
 
+	public void createEditor() {
+		if (editor == null) {
+			editedResourceProvider = new JqlSiriusEditedResourceProvider(self, injector);
+			editor = embeddedEditorFactory.newEditor(this.editedResourceProvider).withParent(parent);
+			editor.getViewer().setData("self", self);
+			StyledText textWidget = editor.getViewer().getTextWidget();
+			GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, true);
+			gridData.heightHint = lineCount * textWidget.getLineHeight();
+			gridData.widthHint = 300;
+			gridData.horizontalIndent = 0;
+			textWidget.setLayoutData(gridData);
+			textWidget.setFont(JFaceResources.getTextFont());
+			editorAccess = editor.createPartialEditor(true);
+		}
+	}
+	
 	public Control getControl() {
 		return editor != null ? editor.getViewer().getControl() : null;
 	}
@@ -91,6 +100,14 @@ public class JqlSiriusWidget {
 
 	public StyledText getTextWidget() {
 		return editor != null ? editor.getViewer().getTextWidget() : null;
+	}
+	
+	public XtextDocument getDocument() {
+		return editor == null ? null : editor.getDocument();
+	}
+
+	public void dispose() {		
+		getTextWidget().dispose();
 	}
 
 }
