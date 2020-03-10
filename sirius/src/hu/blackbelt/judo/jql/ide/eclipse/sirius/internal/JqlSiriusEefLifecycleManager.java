@@ -31,6 +31,8 @@ import org.eclipse.swt.events.ModifyEvent;
 import org.eclipse.swt.events.ModifyListener;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.xtext.resource.XtextResource;
+import org.eclipse.xtext.ui.editor.model.IXtextModelListener;
 
 import com.google.inject.Injector;
 
@@ -48,6 +50,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	private JqlSiriusWidget widget;
 	private EObject self;
 	private Consumer<Object> newValueConsumer;
+	private IXtextModelListener modelListener;
 
 	public JqlSiriusEefLifecycleManager(EEFCustomWidgetDescription controlDescription, IVariableManager variableManager,
 			IInterpreter interpreter, EditingContextAdapter editingContextAdapter) {
@@ -75,32 +78,23 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	@Override
 	public void refresh() {
-		if (widget.isDirty()) {
-			commit(widget.getText());
-			widget.resetDirty();
+		if (!widget.isDirty() || widget.isNew()) {
+			controller.refresh();
 		}
-		controller.refresh();
 		setEnabled(super.isEnabled());
 	}
 
 	@Override
 	public void aboutToBeShown() {
 		super.aboutToBeShown();
-
 		newValueConsumer = (newValue) -> {
-			widget.setValue((String) newValue);
+				widget.setValue((String) newValue);
 		};
 		controller.onNewValue(newValueConsumer);
-		widget.getTextWidget().addModifyListener(new ModifyListener() {
-			
-			@Override
-			public void modifyText(ModifyEvent e) {
-				if (widget.isDirty()) {
-					commit(widget.getText());
-					widget.resetDirty();
-				}
-			}
-		});		
+		modelListener = (resource) -> {
+			commit(widget.getText());
+		};
+		widget.getDocument().addModelListener(modelListener);
 	}
 
 	@Override
@@ -112,7 +106,6 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 		controller.removeValueConsumer();
 		newValueConsumer = null;
-	
 		super.aboutToBeHidden();
 	}
 
@@ -138,6 +131,12 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	@Override
 	protected Control getValidationControl() {
 		return widget.getControl();
+	}
+	
+	@Override
+	public void dispose() {
+		widget.dispose();
+		super.dispose();
 	}
 	
 	@Override
