@@ -1,6 +1,5 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui;
 
-import org.eclipse.eef.core.api.EditingContextAdapter;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.text.IDocumentExtension4;
@@ -16,13 +15,6 @@ import org.eclipse.xtext.ui.editor.model.XtextDocument;
 
 import com.google.inject.Inject;
 import com.google.inject.Injector;
-
-import hu.blackbelt.judo.meta.esm.structure.DataFeature;
-import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
-import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
-import hu.blackbelt.judo.meta.esm.structure.StaticData;
-import hu.blackbelt.judo.meta.esm.structure.StaticNavigation;
 
 public class JqlSiriusWidget {
 
@@ -106,8 +98,11 @@ public class JqlSiriusWidget {
 		return editor == null ? null : editor.getDocument();
 	}
 
-	public void dispose() {		
-		getTextWidget().dispose();
+	public void dispose() {
+		StyledText textWidget = getTextWidget();
+		if (textWidget != null) {
+			textWidget.dispose();
+		}
 	}
 
 }

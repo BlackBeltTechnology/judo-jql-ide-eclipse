@@ -23,8 +23,9 @@ public class ResourceHelper {
 		return modelResource.getEObject("/");
 	}
 	
-	public static EntityType getCurrentEntity(EObject jqlElem) {
-		EObject currentElem = getCurrentElem(jqlElem).eContainer();
+	
+	public static EntityType getCurrentEntity(EObject jqlElem, boolean syntheticModel) {
+		EObject currentElem = (syntheticModel ? getCurrentElem(jqlElem) : jqlElem).eContainer();
 		EntityType currentEntity = null;
 		if (currentElem instanceof TransferObjectType ) {
 			currentEntity = getCurrentEntity((TransferObjectType)currentElem);

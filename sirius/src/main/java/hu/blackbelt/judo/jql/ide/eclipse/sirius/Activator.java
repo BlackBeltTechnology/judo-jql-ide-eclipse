@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius;
 
 import org.eclipse.ui.plugin.AbstractUIPlugin;
+import org.eclipse.xtext.ui.shared.SharedStateModule;
 import org.eclipse.xtext.util.Modules2;
 import org.osgi.framework.BundleContext;
 
@@ -9,8 +10,6 @@ import com.google.inject.Injector;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.module.SiriusJqlDslRuntimeModule;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.module.SiriusJqlDslUiModule;
-import hu.blackbelt.judo.meta.jql.JqlDslRuntimeModule;
-import org.eclipse.xtext.ui.shared.SharedStateModule;
 
 
 /**

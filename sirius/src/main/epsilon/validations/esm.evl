@@ -1,0 +1,15 @@
+context ESMJQL!DataMember {
+
+    guard: self.dataMemberType = ESMJQL!DataMemberType#PROPERTY
+    
+    constraint GetterValid {
+    	check {
+    		var errors = jqlValidator.isOk(self);
+    		return errors == null;
+    	}
+    	message {
+    		return "Error when building expression: " + errors;
+    	}
+    }
+   
+}

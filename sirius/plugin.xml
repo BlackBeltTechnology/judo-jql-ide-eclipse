@@ -11,4 +11,50 @@
       </descriptor>
    </extension>
 
+	<extension
+         point="org.eclipse.epsilon.common.dt.tool">
+         <tool
+			class="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.JqlEvlValidator"
+			defaultName="jqlValidator"/>
+   </extension>
+	
+	   <extension
+         point="org.eclipse.epsilon.evl.emf.validation">
+      <constraintsBinding
+            constraints="validations/esm-jql-evl-validator.evl"
+            modelName="ESMJQL"
+            namespaceURI="http://blackbelt.hu/judo/meta/esm/namespace">
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/type">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/structure">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/script">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/expression">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/accesspoint">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/gui">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/authentication">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/authorization">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/measure">
+            </additionalNamespaceURI>    
+            <additionalNamespaceURI
+                  namespaceURI="http://blackbelt.hu/judo/meta/esm/operation">
+            </additionalNamespaceURI>    
+      </constraintsBinding>
+   </extension>
+
 </plugin>
