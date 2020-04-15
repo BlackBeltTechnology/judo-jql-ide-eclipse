@@ -1,6 +1,5 @@
-import "esm.evl";
+import "esmjql.evl";
 
 pre {
   var jqlValidator = new Native("hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.JqlEvlValidator");
-  
 }
