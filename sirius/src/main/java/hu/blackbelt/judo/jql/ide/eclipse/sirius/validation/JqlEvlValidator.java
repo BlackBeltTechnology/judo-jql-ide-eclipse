@@ -8,8 +8,8 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.DataMemberType;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilder;
@@ -32,7 +32,7 @@ public class JqlEvlValidator {
 		String errors = null;
 		if (param instanceof DataMember) {
 			DataMember dataMember = ((DataMember) param);
-			if (DataMemberType.PROPERTY.equals(dataMember.getDataMemberType())) {
+			if (MemberType.DERIVED.equals(dataMember.getMemberType())) {
 				String getterExpression = dataMember.getGetterExpression();
 				try {
 					JqlExpression jqlExpression = jqlParser.parseString(getterExpression);
