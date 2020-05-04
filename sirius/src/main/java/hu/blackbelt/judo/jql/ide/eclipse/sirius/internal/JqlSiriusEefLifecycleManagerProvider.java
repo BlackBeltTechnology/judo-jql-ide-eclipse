@@ -21,7 +21,11 @@ public class JqlSiriusEefLifecycleManagerProvider implements IEEFLifecycleManage
 	public boolean canHandle(EEFControlDescription controlDescription) {
 		return controlDescription instanceof EEFCustomWidgetDescription 
 				&& controlDescription.getIdentifier() != null 
-				&& EXPRESSION_WIDGET_IDS.contains(controlDescription.getIdentifier());
+				&& isExpressionIdentifier(controlDescription.getIdentifier());
+	}
+	
+	private boolean isExpressionIdentifier(String identifier) {
+		return EXPRESSION_WIDGET_IDS.stream().anyMatch(id -> identifier.toLowerCase().endsWith(id.toLowerCase()));
 	}
 
 	@Override
