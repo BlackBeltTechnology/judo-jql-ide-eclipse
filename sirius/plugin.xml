@@ -11,6 +11,16 @@
       </descriptor>
    </extension>
 
+   <extension
+         point="org.eclipse.ui.editors">
+      <editor launcher="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.MyEditorLauncher"
+            default="false"
+            extensions="model"
+            id="hu.blackbelt.berci"
+            name="YourModel Editor">
+      </editor>
+   </extension>
+
 	<extension
          point="org.eclipse.epsilon.common.dt.tool">
          <tool

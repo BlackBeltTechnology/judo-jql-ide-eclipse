@@ -1,6 +1,6 @@
 context ESMJQL!DataMember {
 
-    guard: self.dataMemberType = ESMJQL!DataMemberType#PROPERTY
+    guard: self.memberType = ESMJQL!MemberType#DERIVED
     
     constraint GetterValid {
     	check {
