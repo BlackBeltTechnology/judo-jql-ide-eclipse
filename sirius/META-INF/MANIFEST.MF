@@ -37,6 +37,7 @@ Import-Package: hu.blackbelt.judo.meta.expression,
  hu.blackbelt.judo.meta.expression.adapters.esm,
  hu.blackbelt.judo.meta.expression.builder.jql,
  hu.blackbelt.judo.meta.expression.support,
+ org.eclipse.sirius.common.tools.api.interpreter;version="3.2.0",
  org.eclipse.sirius.diagram.ui.tools.api.editor,
- org.eclipse.sirius.ui.business.api.editor, 
+ org.eclipse.sirius.ui.business.api.editor,
  org.eclipse.ui.navigator

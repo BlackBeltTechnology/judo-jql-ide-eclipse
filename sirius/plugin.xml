@@ -13,7 +13,8 @@
 
    <extension
          point="org.eclipse.ui.editors">
-      <editor launcher="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.MyEditorLauncher"
+      <editor class="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.MySpecificEditor"
+      contributorClass="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.MyEditorActionBarContributor"
             default="false"
             extensions="model"
             id="hu.blackbelt.berci"
