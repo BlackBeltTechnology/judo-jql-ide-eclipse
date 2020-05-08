@@ -9,8 +9,10 @@ import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.core.runtime.Path;
+import org.eclipse.core.runtime.SubProgressMonitor;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.common.util.URI;
@@ -18,7 +20,10 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.transaction.RecordingCommand;
+import org.eclipse.emf.transaction.TransactionalEditingDomain;
 import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.jface.viewers.TreePath;
 import org.eclipse.jface.viewers.TreeSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.Viewer;
@@ -27,10 +32,15 @@ import org.eclipse.sirius.business.api.session.SessionManager;
 import org.eclipse.sirius.diagram.ui.internal.edit.commands.DistributeCommand.GetMiddleFunction;
 import org.eclipse.sirius.tree.DTree;
 import org.eclipse.sirius.tree.DTreeItem;
+import org.eclipse.sirius.tree.business.api.interaction.DTreeItemUserInteraction;
+import org.eclipse.sirius.tree.business.api.interaction.DTreeUserInteraction;
+import org.eclipse.sirius.tree.business.internal.dialect.common.tree.TreeRefreshContext;
+import org.eclipse.sirius.tree.business.internal.dialect.common.viewpoint.GlobalContext;
 import org.eclipse.sirius.tree.business.internal.helper.TreeHelper;
 import org.eclipse.sirius.tree.business.internal.metamodel.spec.DTreeItemSpec;
 import org.eclipse.sirius.tree.business.internal.metamodel.spec.DTreeSpec;
 import org.eclipse.sirius.tree.description.TreeDescription;
+import org.eclipse.sirius.tree.tools.internal.Messages;
 import org.eclipse.sirius.tree.ui.tools.internal.editor.DTreeEditor;
 import org.eclipse.sirius.ui.business.api.dialect.marker.TraceabilityMarkerNavigationProvider;
 import org.eclipse.sirius.ui.business.api.session.SessionEditorInput;
@@ -117,6 +127,36 @@ public class MySpecificEditor extends DTreeEditor {
 		return (TreeViewer) super.getViewer();
 	}
 
+	private class MyDTreeUserInteraction {
+		private DTreeUserInteraction delegate;
+		private TreeRefreshContext ctx;
+		private DTree tree;
+
+		public MyDTreeUserInteraction() {
+			tree = getTreeModel();
+			ctx = new TreeRefreshContext(session.getModelAccessor(), session.getInterpreter(), session.getSemanticResources(), session.getTransactionalEditingDomain());
+			delegate = new DTreeUserInteraction(tree, ctx);
+		}
+
+		public void expandAll() {
+			List<DTreeItem> allChildren = new ArrayList<>();
+			allChildren.addAll(getTreeModel().getOwnedTreeItems());
+			int i = 0;
+			IProgressMonitor monitor = new NullProgressMonitor();
+			try {
+				monitor.beginTask(Messages.DTreeItemUserInteraction_treeItemExpanding, tree.getOwnedTreeItems().size());
+				while (i < allChildren.size()) {
+					DTreeItem child = allChildren.get(i);
+					new DTreeItemUserInteraction(child, ctx).expand(new SubProgressMonitor(monitor, 1));
+					allChildren.addAll(child.getOwnedTreeItems());
+					i++;
+				}
+			} finally {
+				monitor.done();
+			}
+		}
+	}
+
 	/**
 	 * Sets the focus on the found editor and select the representation element
 	 * referencing the search opened element.
@@ -126,44 +166,46 @@ public class MySpecificEditor extends DTreeEditor {
 	 */
 	private void setFocusOnEditor(IMarker marker, String elementName) {
 		Object[] expandedElements = getViewer().getExpandedElements();
-		((TreeViewer) this.getViewer()).expandAll();
-
-		// find the Model Tree itself
-		DTree markerTree = null;
-		List<EObject> contents = this.getTreeModel().eResource().getContents();
-		for (EObject o : contents) {
-			if (o instanceof DTree) {
-				TreeDescription desc = ((DTree) o).getDescription();
-				if (desc.getName().equals("ModelTree")) {
-					markerTree = (DTree) o;
-				}
+		final MyDTreeUserInteraction userInteraction = new MyDTreeUserInteraction();
+		TransactionalEditingDomain domain = session.getTransactionalEditingDomain();
+		domain.getCommandStack().execute(new RecordingCommand(domain) {
+			@Override
+			protected void doExecute() {
+				userInteraction.expandAll();
 			}
-		}
-		DRepresentationElement representationElementToSelect = null;
-		if (markerTree != null) {
-			TreeIterator<EObject> allContents = markerTree.eResource().getAllContents();
-			while (allContents.hasNext()) {
-				EObject o = allContents.next();
-				if (o instanceof DRepresentationElement) {
-					EObject target = ((DRepresentationElement) o).getTarget();
-					if (target instanceof NamedElement && elementName.equals(((NamedElement) target).getFQName())) {
-						representationElementToSelect = (DRepresentationElement) o;
+		});
+		domain.getCommandStack().execute(new RecordingCommand(domain) {
+			@Override
+			protected void doExecute() {
+				DTree markerTree = getTreeModel();
+				DRepresentationElement representationElementToSelect = null;
+				if (markerTree != null) {
+					TreeIterator<EObject> allContents = markerTree.eResource().getAllContents();
+					while (allContents.hasNext()) {
+						EObject o = allContents.next();
+						if (o instanceof DRepresentationElement) {
+							EObject target = ((DRepresentationElement) o).getTarget();
+							if (target instanceof NamedElement && elementName.equals(((NamedElement) target).getFQName())) {
+								representationElementToSelect = (DRepresentationElement) o;
+							}
+						}
+					}
+					getViewer().refresh();
+					getViewer().expandAll();
+					TreeItem contains = contains(getViewer().getTree().getItems(), representationElementToSelect);
+//					 But then select the element we found
+					if (contains != null) {
+						TreePath treePathFromItem = getTreePathFromItem(contains);
+						getViewer().setExpandedElements(new Object[] {});
+						getViewer().expandToLevel(treePathFromItem, -1);
+						ISelection selection = new TreeSelection(treePathFromItem);
+						((TreeViewer) getViewer()).setSelection(selection, true);
 					}
 				}
+				
 			}
-
-			TreeItem contains = contains(getViewer().getTree().getItems(), representationElementToSelect);
-
-			// Restore the tree the way as it was before
-			getViewer().setExpandedElements(expandedElements);
-
-//			 But then select the element we found
-			if (contains != null) {
-				ISelection selection = new TreeSelection(getTreePathFromItem(contains));
-				((TreeViewer) this.getViewer()).setSelection(selection, true);
-			}
-
-		}
+				
+		});
 
 	}
 }
