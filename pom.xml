@@ -668,7 +668,8 @@
                 <module>sirius</module>
                 <module>feature</module>
                 <module>site</module>
-            </modules>
+				<module>test</module>
+			</modules>
         </profile>
 
         
