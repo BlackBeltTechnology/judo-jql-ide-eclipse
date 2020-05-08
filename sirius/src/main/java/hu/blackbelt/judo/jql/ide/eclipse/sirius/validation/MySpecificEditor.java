@@ -127,11 +127,7 @@ public class MySpecificEditor extends DTreeEditor {
 	private void setFocusOnEditor(IMarker marker, String elementName) {
 		Object[] expandedElements = getViewer().getExpandedElements();
 		((TreeViewer) this.getViewer()).expandAll();
-		expandedElements = getViewer().getExpandedElements();
-		for (Object o : expandedElements) {
-			getViewer().setExpandedState(o, true);
-		}
-		
+
 		// find the Model Tree itself
 		DTree markerTree = null;
 		List<EObject> contents = this.getTreeModel().eResource().getContents();
@@ -157,72 +153,17 @@ public class MySpecificEditor extends DTreeEditor {
 			}
 
 			TreeItem contains = contains(getViewer().getTree().getItems(), representationElementToSelect);
-			
-			// Restore the tree the way as it was before
-//			getViewer().setExpandedElements(expandedElements);
 
-			// But then select the element we found
-//            if (contains != null) {
-//                ISelection selection = new TreeSelection(getTreePathFromItem(contains));
-//                ((TreeViewer) this.getViewer()).setSelection(selection, true);
-//            }
+			// Restore the tree the way as it was before
+			getViewer().setExpandedElements(expandedElements);
+
+//			 But then select the element we found
+			if (contains != null) {
+				ISelection selection = new TreeSelection(getTreePathFromItem(contains));
+				((TreeViewer) this.getViewer()).setSelection(selection, true);
+			}
 
 		}
 
-//		// Step 1 : create a shadow marker, readable by any Dialect Editor
-//		// This marker will be created on the resource containing the
-//		// representation to focus on
-//		Resource resource = getRepresentation().eResource();
-//		URI uri = resource.getURI();
-//		uri = resource.getResourceSet().getURIConverter().normalize(uri);
-//		IResource res = null;
-//		// If the URI is a plugin URI, we created a marker on the workspace root
-//		if (uri.isPlatformPlugin()) {
-//			String pluginResourceString = uri.toString();
-//			if (pluginResourceString != null) {
-//				res = ResourcesPlugin.getWorkspace().getRoot();
-//			}
-//		} else {
-//			String platformResourceString = uri.toPlatformString(true);
-//
-//			if (platformResourceString != null) {
-//				res = ResourcesPlugin.getWorkspace().getRoot().getFile(new Path(platformResourceString));
-//			}
-//		}
-//		// If we can't retrieve the resource, there is nothing to do.
-//		if (res != null) {
-//			IMarker shadowMarker = null;
-//			try {
-//				shadowMarker = res.createMarker(marker.getType());
-//				shadowMarker.setAttribute(
-//						TraceabilityMarkerNavigationProvider.TRACEABILITY_SEMANTIC_ELEMENT_URI_ATTRIBUTE,
-//						EcoreUtil.getURI(this.getRepresentation()).toString());
-//
-//				// If there is no corresponding representation element we do not
-//				// set the REPRESENTATION_ELEMENT_ID.
-//				if (representationElementToSelect != null) {
-//					shadowMarker.setAttribute(TraceabilityMarkerNavigationProvider.REPRESENTATION_ELEMENT_ID,
-//							resource.getURIFragment(representationElementToSelect).toString());
-//				}
-//				shadowMarker.setAttribute(TraceabilityMarkerNavigationProvider.REPRESENTATION_URI,
-//						EcoreUtil.getURI(getRepresentation()).toString());
-//				shadowMarker.setAttribute("judo_viewpoint_ghost", "active"); //$NON-NLS-1$
-//
-//				setFocus();
-//				shadowMarker.setAttribute("uri", null);
-//				super.gotoMarker(shadowMarker);
-//
-//			} catch (CoreException e) {
-//				// Nothing to do, goToMarker will fail.
-//			} finally {
-//				if (shadowMarker != null) {
-//					try {
-//						shadowMarker.delete();
-//					} catch (CoreException e) {
-//						// Nothing to do, goToMarker will fail.
-//					}
-//				}
-//			}
-//		}
 	}
 }
