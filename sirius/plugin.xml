@@ -13,12 +13,12 @@
 
    <extension
          point="org.eclipse.ui.editors">
-      <editor class="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.MySpecificEditor"
-      contributorClass="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.MyEditorActionBarContributor"
+      <editor class="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditor"
+      contributorClass="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditorActionBarContributor"
             default="false"
             extensions="model"
-            id="hu.blackbelt.berci"
-            name="YourModel Editor">
+            id="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditor"
+            name="Model Tree">
       </editor>
    </extension>
 

@@ -59,8 +59,10 @@ import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.operation.impl.OperationImpl;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 
-public class MySpecificEditor extends DTreeEditor {
+public class ModelTreeEditor extends DTreeEditor {
 
+	public static final String ID = "hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditor";
+	
 	public static class MySessionEditorInput extends SessionEditorInput {
 
 		private FileEditorInput originalInput;
@@ -78,14 +80,13 @@ public class MySpecificEditor extends DTreeEditor {
 				return super.equals(o);
 			}
 		}
-
 	}
 
 	@Override
 	public void init(IEditorSite site, IEditorInput input) throws PartInitException {
 		if (input instanceof FileEditorInput) {
 			URI aird = findAird((FileEditorInput) input);
-			session = SessionManager.INSTANCE.getSession(aird, new NullProgressMonitor());
+			createAnOpenSession(aird);
 			DRepresentationDescriptor representationDescriptor = findRepresentationDescriptor(aird);
 			super.init(site, new MySessionEditorInput((FileEditorInput) input, aird,
 					EcoreUtil.getURI(representationDescriptor), "Model Tree", session));
@@ -93,6 +94,11 @@ public class MySpecificEditor extends DTreeEditor {
 		} else if (input instanceof SessionEditorInput) {
 			super.init(site, input);
 		}
+	}
+
+	private void createAnOpenSession(URI aird) {
+		session = SessionManager.INSTANCE.getSession(aird, new NullProgressMonitor());
+		session.open(new NullProgressMonitor());
 	}
 
 	private DRepresentationDescriptor findRepresentationDescriptor(URI aird) {
@@ -116,10 +122,13 @@ public class MySpecificEditor extends DTreeEditor {
 		String traceabilityAttribute = marker
 				.getAttribute(TraceabilityMarkerNavigationProvider.TRACEABILITY_SEMANTIC_ELEMENT_URI_ATTRIBUTE, null);
 		URI uri = URI.createURI(traceabilityAttribute);
-		semanticElement = editingDomain.getResourceSet().getEObject(uri, true);
-		String elementName = ((NamedElement) semanticElement).getFQName();
-
-		setFocusOnEditor(marker, elementName);
+		semanticElement = (NamedElement) editingDomain.getResourceSet().getEObject(uri, true);
+		List<EObject> semanticElementPath = new ArrayList<>();
+		do {
+			semanticElementPath.add(0, semanticElement);
+			semanticElement = semanticElement.eContainer();
+		} while (semanticElement != null);
+		setFocusOnEditor(marker, semanticElementPath);
 	}
 
 	@Override
@@ -127,6 +136,43 @@ public class MySpecificEditor extends DTreeEditor {
 		return (TreeViewer) super.getViewer();
 	}
 
+	/**
+	 * Sets the focus on the found editor and select the representation element
+	 * referencing the search opened element.
+	 *
+	 * @param marker       the original marker
+	 * @param fragmentPath
+	 */
+	private void setFocusOnEditor(IMarker marker, List<EObject> semanticElementPath) {
+		final MyDTreeUserInteraction userInteraction = new MyDTreeUserInteraction();
+		TransactionalEditingDomain domain = session.getTransactionalEditingDomain();
+		domain.getCommandStack().execute(new RecordingCommand(domain) {
+			@Override
+			protected void doExecute() {
+				DTree tree = getTreeModel();
+				List<DTreeItem> representationPath = new ArrayList<>();
+				List<DTreeItem> representationsToCheck = new ArrayList<>();
+				representationsToCheck.add(tree.getOwnedTreeItems().get(0));
+				for (EObject elem : semanticElementPath) {
+					for (DTreeItem representation : representationsToCheck) {
+						if (elem.equals(representation.getTarget())) {
+							representationPath.add(representation);
+							representationsToCheck.clear();
+							representationsToCheck.addAll(representation.getOwnedTreeItems());
+							break;
+						}
+					}
+				}
+				for (DTreeItem treeItem : representationPath) {
+					userInteraction.expand(treeItem);
+				}
+				getViewer().refresh();
+				ISelection selection = new TreeSelection(new TreePath(representationPath.toArray()));
+				((TreeViewer) getViewer()).setSelection(selection, true);
+			}
+		});
+	}
+	
 	private class MyDTreeUserInteraction {
 		private DTreeUserInteraction delegate;
 		private TreeRefreshContext ctx;
@@ -134,8 +180,19 @@ public class MySpecificEditor extends DTreeEditor {
 
 		public MyDTreeUserInteraction() {
 			tree = getTreeModel();
-			ctx = new TreeRefreshContext(session.getModelAccessor(), session.getInterpreter(), session.getSemanticResources(), session.getTransactionalEditingDomain());
+			ctx = new TreeRefreshContext(session.getModelAccessor(), session.getInterpreter(),
+					session.getSemanticResources(), session.getTransactionalEditingDomain());
 			delegate = new DTreeUserInteraction(tree, ctx);
+		}
+		
+		public void expand(DTreeItem child) {
+			IProgressMonitor monitor = new NullProgressMonitor();
+			try {
+				monitor.beginTask(Messages.DTreeItemUserInteraction_treeItemExpanding, tree.getOwnedTreeItems().size());
+				new DTreeItemUserInteraction(child, ctx).expand(new SubProgressMonitor(monitor, 1));
+			} finally {
+				monitor.done();
+			}
 		}
 
 		public void expandAll() {
@@ -157,55 +214,4 @@ public class MySpecificEditor extends DTreeEditor {
 		}
 	}
 
-	/**
-	 * Sets the focus on the found editor and select the representation element
-	 * referencing the search opened element.
-	 *
-	 * @param marker       the original marker
-	 * @param fragmentPath
-	 */
-	private void setFocusOnEditor(IMarker marker, String elementName) {
-		Object[] expandedElements = getViewer().getExpandedElements();
-		final MyDTreeUserInteraction userInteraction = new MyDTreeUserInteraction();
-		TransactionalEditingDomain domain = session.getTransactionalEditingDomain();
-		domain.getCommandStack().execute(new RecordingCommand(domain) {
-			@Override
-			protected void doExecute() {
-				userInteraction.expandAll();
-			}
-		});
-		domain.getCommandStack().execute(new RecordingCommand(domain) {
-			@Override
-			protected void doExecute() {
-				DTree markerTree = getTreeModel();
-				DRepresentationElement representationElementToSelect = null;
-				if (markerTree != null) {
-					TreeIterator<EObject> allContents = markerTree.eResource().getAllContents();
-					while (allContents.hasNext()) {
-						EObject o = allContents.next();
-						if (o instanceof DRepresentationElement) {
-							EObject target = ((DRepresentationElement) o).getTarget();
-							if (target instanceof NamedElement && elementName.equals(((NamedElement) target).getFQName())) {
-								representationElementToSelect = (DRepresentationElement) o;
-							}
-						}
-					}
-					getViewer().refresh();
-					getViewer().expandAll();
-					TreeItem contains = contains(getViewer().getTree().getItems(), representationElementToSelect);
-//					 But then select the element we found
-					if (contains != null) {
-						TreePath treePathFromItem = getTreePathFromItem(contains);
-						getViewer().setExpandedElements(new Object[] {});
-						getViewer().expandToLevel(treePathFromItem, -1);
-						ISelection selection = new TreeSelection(treePathFromItem);
-						((TreeViewer) getViewer()).setSelection(selection, true);
-					}
-				}
-				
-			}
-				
-		});
-
-	}
 }
