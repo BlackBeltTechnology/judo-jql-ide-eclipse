@@ -27,14 +27,14 @@ public class JqlSiriusWidget {
 	private EmbeddedEditor editor;
 	private EmbeddedEditorModelAccess editorAccess;
 	private JqlSiriusEditedResourceProvider editedResourceProvider;
-	private EObject self;
+	private EObject currentProperty;
 
 	private long modificationStamp = IDocumentExtension4.UNKNOWN_MODIFICATION_STAMP;
 
 	private Composite parent;
 
-	public JqlSiriusWidget(EObject self, Composite parent, Injector injector) {
-		this.self = self;
+	public JqlSiriusWidget(EObject currentProperty, Composite parent, Injector injector) {
+		this.currentProperty = currentProperty;
 		this.parent = parent;
 		this.injector = injector;
 
@@ -67,9 +67,9 @@ public class JqlSiriusWidget {
 
 	public void createEditor() {
 		if (editor == null) {
-			editedResourceProvider = new JqlSiriusEditedResourceProvider(self, injector);
+			editedResourceProvider = new JqlSiriusEditedResourceProvider(currentProperty, injector);
 			editor = embeddedEditorFactory.newEditor(this.editedResourceProvider).withParent(parent);
-			editor.getViewer().setData("self", self);
+			editor.getViewer().setData("currentProperty", currentProperty);
 			StyledText textWidget = editor.getViewer().getTextWidget();
 			GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, true);
 			gridData.heightHint = lineCount * textWidget.getLineHeight();

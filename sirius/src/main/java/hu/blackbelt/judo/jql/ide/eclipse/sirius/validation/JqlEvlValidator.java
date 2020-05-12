@@ -37,7 +37,7 @@ public class JqlEvlValidator {
 				try {
 					JqlExpression jqlExpression = jqlParser.parseString(getterExpression);
 					jqlExpressionBuildingValidator.collectExpressionBuildingErrors(jqlExpression,
-							ResourceHelper.getCurrentEntity(dataMember, false), dataMember);
+							ResourceHelper.getSelfType(dataMember), dataMember);
 				} catch (JqlParseException e) {
 					errors = e
 							.getErrors().stream().map(diagnostic -> String.format("%s at %s:%s",

@@ -41,3 +41,4 @@ Import-Package: hu.blackbelt.judo.meta.expression,
  org.eclipse.sirius.diagram.ui.tools.api.editor,
  org.eclipse.sirius.ui.business.api.editor,
  org.eclipse.ui.navigator
+Export-Package: hu.blackbelt.judo.jql.ide.eclipse.sirius

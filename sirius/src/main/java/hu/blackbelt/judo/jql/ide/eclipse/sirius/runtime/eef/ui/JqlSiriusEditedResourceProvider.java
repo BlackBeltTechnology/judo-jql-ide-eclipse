@@ -79,7 +79,7 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 		SimpleAnyType wrapper = XMLTypeFactory.eINSTANCE.createSimpleAnyType();
 		wrapper.setInstanceType(EcorePackage.eINSTANCE.getEString());
 		wrapper.setValue(fragmentPath);
-		Resource selfPathResource = this.resourceFactory.createResource(URI.createURI("self_path_synthetic"));
+		Resource selfPathResource = this.resourceFactory.createResource(URI.createURI("path_synthetic"));
 		selfPathResource.getContents().add(wrapper);
 		return selfPathResource;
 	}

@@ -27,8 +27,8 @@ public class SiriusJqlDslValidator extends JqlDslValidator {
 	public void collectScriptBuildingErrors(JqlExpression jqlExpression) {
 		if (jqlExpression.eContainer() == null) {
 			try {
-				EntityType currentEntity = ResourceHelper.getCurrentEntity(jqlExpression, true);
-				EObject currentProperty = ResourceHelper.getCurrentElem(jqlExpression);
+				EntityType currentEntity = ResourceHelper.getSyntheticSelfType(jqlExpression.eResource().getResourceSet());
+				EObject currentProperty = ResourceHelper.getCurrentProperty(jqlExpression.eResource().getResourceSet());
 				jqlExpressionBuildingValidator.collectExpressionBuildingErrors(jqlExpression, currentEntity, currentProperty);
 			} catch (Exception e) {
 				error(e.getMessage(), jqlExpression, null);

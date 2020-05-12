@@ -1,6 +1,8 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.Keyword;
 import org.eclipse.xtext.RuleCall;
@@ -15,19 +17,21 @@ import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvider;
+import hu.blackbelt.judo.meta.jql.ui.contentassist.JqlDslProposalProvider;
 
 public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider {
 
 	@Override
 	public void complete_QualifiedName(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
+		System.out.println(getCurrentProperty(context));
 		acceptor.accept(createCompletionProposal("self", context));
 	}
 	
 	@Override
 	public void complete_Feature(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		EObject currentElem = getCurrentElem(context).eContainer();
+		EObject currentElem = getCurrentProperty(context).eContainer();
 		if (currentElem instanceof TransferObjectType) {
 			EntityType currentEntity = ResourceHelper.getCurrentEntity((TransferObjectType)currentElem);
 			currentEntity.eContents().forEach(elem -> {	
@@ -51,12 +55,13 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 		super.completeKeyword(keyword, contentAssistContext, acceptor);
 	}
 	
-	private EObject getCurrentElem(ContentAssistContext context) {
-		XtextSourceViewer viewer = (XtextSourceViewer) context.getViewer(); 
-		return (EObject) viewer.getData("self");	
+	private EObject getCurrentProperty(ContentAssistContext context) {
+		XtextSourceViewer viewer = (XtextSourceViewer) context.getViewer();
+		if (viewer != null && viewer.getData("currentProperty") != null) {
+			return (EObject) viewer.getData("currentProperty");	
+		} else {
+			return ResourceHelper.getCurrentProperty(context.getResource().getResourceSet());
+		}
 	}
-	
-
-
 	
 }
