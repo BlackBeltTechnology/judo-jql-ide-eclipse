@@ -2,9 +2,13 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.model;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.xml.type.SimpleAnyType;
+import org.eclipse.emf.ecore.xml.type.XMLTypeFactory;
+import org.eclipse.xtext.resource.IResourceFactory;
 
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
@@ -44,8 +48,20 @@ public class ResourceHelper {
 		if (currentTo.getMapping() != null && currentTo.getMapping().getTarget() != null
 					&& currentTo.getMapping().getTarget() instanceof EntityType) {
 				return (EntityType) currentTo.getMapping().getTarget();
+			} else if (currentTo instanceof EntityType) {
+				return (EntityType)currentTo;
 			}
 		return null;
 	}
 	
+	public static Resource createCurrentElementPathResource(EObject model, EObject currentElementInModel, IResourceFactory resourceFactory) {
+		String fragmentPath = EcoreUtil.getRelativeURIFragmentPath(model, currentElementInModel);
+		SimpleAnyType wrapper = XMLTypeFactory.eINSTANCE.createSimpleAnyType();
+		wrapper.setInstanceType(EcorePackage.eINSTANCE.getEString());
+		wrapper.setValue(fragmentPath);
+		Resource selfPathResource = resourceFactory.createResource(URI.createURI("path_synthetic"));
+		selfPathResource.getContents().add(wrapper);
+		return selfPathResource;
+	}
+
 }

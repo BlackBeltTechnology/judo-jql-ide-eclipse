@@ -17,9 +17,9 @@ public class ExpressionBuilderProvider {
 
 	private EsmModelAdapter modelAdapter;
 
-	public ExpressionBuilderProvider(EObject currentElem) {
+	public ExpressionBuilderProvider(EObject currentEntity) {
 		if (modelAdapter == null) {
-			ResourceSet esmResourceSet = currentElem.eResource().getResourceSet();
+			ResourceSet esmResourceSet = currentEntity.eResource().getResourceSet();
 			ExpressionModelResourceSupport expressionModelResourceSupport = ExpressionModelResourceSupport
 					.expressionModelResourceSupportBuilder().uri(URI.createURI("urn:sirius.judo-meta-expression"))
 					.build();
