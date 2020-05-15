@@ -3,13 +3,18 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.jface.text.contentassist.ICompletionProposal;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 
 import hu.blackbelt.judo.meta.esm.namespace.Namespace;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
+import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.impl.EntityTypeImpl;
 import hu.blackbelt.judo.meta.jql.jqldsl.NavigationExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
@@ -21,8 +26,8 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 	}
 
 	@Override
-	protected List<String> getProposalStrings() {
-		List<String> result = new ArrayList<>();
+	protected List<Proposal> getProposals() {
+		List<Proposal> result = new ArrayList<>();
 		if (model instanceof NavigationExpression) {
 			// we are completing a navigation, actually beginning of a qualified name
 			// the qName in the navigation expression is not yet valid, so we must ignore or
@@ -43,7 +48,9 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 							.get(getTypeName(namespaceElements));
 					namespace = optional.filter(ne -> ne instanceof Namespace).map(ne -> (Namespace) ne);
 				}
-				namespace.ifPresent(ns -> ns.getElements().forEach(ne -> result.add(ne.getName())));
+				namespace.ifPresent(ns -> ns.getElements().stream()
+						.filter(e -> e instanceof hu.blackbelt.judo.meta.esm.namespace.Package || e instanceof EntityTypeImpl)
+						.forEach(ne -> result.add(new Proposal.Builder().withText(ne.getName()).build())));
 			}
 		} else if (model == null) {
 			// we are at the beginning
@@ -52,10 +59,14 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 		return result;
 	}
 
-	private List<String> startQualifiedName() {
-		List<String> topLevelElements = new ArrayList<>();
-		topLevelElements.add("self");
-		topLevelElements.add(esmModel.getName());
+	private List<Proposal> startQualifiedName() {
+		List<Proposal> topLevelElements = new ArrayList<>();
+		topLevelElements.add(new Proposal.Builder().withText("self").build());
+		Stream<EntityType> allContents = EsmUtils.getAllContents(esmModel, EntityType.class);
+		allContents.forEach(entity -> topLevelElements.add(
+				new Proposal.Builder().withText(entity.getName()).build())
+				);
+		topLevelElements.add(new Proposal.Builder().withText(esmModel.getName()).build());
 		return topLevelElements;
 	}
 

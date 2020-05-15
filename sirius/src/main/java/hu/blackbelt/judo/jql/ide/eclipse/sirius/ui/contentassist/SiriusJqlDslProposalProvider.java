@@ -27,6 +27,7 @@ import org.eclipse.xtext.ui.editor.hover.IEObjectHover;
 import com.google.common.base.Function;
 import com.google.common.base.Predicate;
 
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.Proposal;
 import hu.blackbelt.judo.meta.jql.jqldsl.Feature;
 import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvider;
@@ -48,9 +49,11 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	
 	private void acceptProposals(AbstractProposalProvider provider, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		for (String proposalString : provider.getProposalStrings()) {
-			ICompletionProposal proposal = createCompletionProposal(proposalString, context);
-			acceptor.accept(proposal);
+		for (Proposal proposal : provider.getProposals()) {
+			ICompletionProposal completionProposal = createCompletionProposal(
+					proposal.getText(), new StyledString(proposal.getDisplayText()), null, proposal.getPriority(), 
+					proposal.getPrefix() != null ? proposal.getPrefix() : context.getPrefix(), context);
+			acceptor.accept(completionProposal);
 		}
 	}
 	

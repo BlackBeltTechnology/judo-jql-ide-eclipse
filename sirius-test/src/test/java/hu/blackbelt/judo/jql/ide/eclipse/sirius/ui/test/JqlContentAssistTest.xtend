@@ -1,65 +1,55 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.test
 
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonDeserializationContext
+import com.google.gson.JsonDeserializer
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParseException
 import com.google.inject.Inject
 import com.google.inject.Provider
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper
 import hu.blackbelt.judo.meta.esm.namespace.Model
-import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.PackageBuilder
+import hu.blackbelt.judo.meta.esm.structure.EntityType
+import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder
+import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder
+import hu.blackbelt.judo.meta.esm.type.Primitive
+import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder
 import java.io.InputStream
+import java.lang.reflect.Type
+import java.util.ArrayList
+import java.util.HashMap
+import java.util.Map
 import org.eclipse.emf.common.util.URI
 import org.eclipse.emf.ecore.EObject
+import org.eclipse.jface.dialogs.Dialog
+import org.eclipse.jface.text.contentassist.ICompletionProposal
+import org.eclipse.jface.viewers.IStructuredContentProvider
+import org.eclipse.jface.viewers.ListViewer
+import org.eclipse.swt.SWT
+import org.eclipse.swt.custom.StyledText
+import org.eclipse.swt.events.KeyEvent
+import org.eclipse.swt.events.KeyListener
+import org.eclipse.swt.graphics.Point
+import org.eclipse.swt.layout.GridData
+import org.eclipse.swt.layout.GridLayout
+import org.eclipse.swt.widgets.Composite
+import org.eclipse.ui.PlatformUI
 import org.eclipse.xtext.resource.IResourceFactory
 import org.eclipse.xtext.resource.XtextResource
 import org.eclipse.xtext.resource.XtextResourceSet
 import org.eclipse.xtext.testing.InjectWith
 import org.eclipse.xtext.testing.extensions.InjectionExtension
+import org.eclipse.xtext.ui.editor.contentassist.ConfigurableCompletionProposal
 import org.eclipse.xtext.ui.testing.AbstractContentAssistTest
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.^extension.ExtendWith
-
-import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.*
-import hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
-import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement
-import hu.blackbelt.judo.meta.esm.namespace.util.builder.PackageBuilder
-import org.junit.jupiter.api.BeforeAll
-import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle
-import org.junit.jupiter.api.BeforeEach
-import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder
-import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder
-import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder
-import hu.blackbelt.judo.meta.esm.type.Primitive
-import org.junit.jupiter.api.Disabled
-import org.eclipse.swt.widgets.Display
-import org.eclipse.swt.widgets.MessageBox
-import org.eclipse.swt.SWT
-import org.eclipse.ui.PlatformUI
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
-import org.eclipse.jface.dialogs.Dialog
-import org.eclipse.swt.widgets.Shell
-import org.eclipse.swt.widgets.Composite
-import org.eclipse.swt.widgets.Button
-import org.eclipse.swt.layout.GridData
-import org.eclipse.swt.events.SelectionAdapter
-import org.eclipse.swt.events.SelectionEvent
-import org.eclipse.swt.widgets.Text
-import org.eclipse.swt.layout.GridLayout
-import org.eclipse.swt.graphics.Point
-import org.eclipse.jface.viewers.ListViewer
-import org.eclipse.jface.viewers.IContentProvider
-import org.eclipse.jface.viewers.IStructuredContentProvider
-import org.eclipse.swt.events.ModifyListener
-import org.eclipse.swt.events.ModifyEvent
-import java.lang.reflect.Array
-import org.eclipse.xtext.ui.editor.contentassist.ConfigurableCompletionProposal
-import java.util.ArrayList
-import org.eclipse.jface.text.contentassist.ICompletionProposal
-import org.eclipse.swt.custom.StyledText
-import org.eclipse.swt.custom.CaretListener
-import org.eclipse.swt.custom.CaretEvent
-import org.eclipse.swt.events.KeyListener
-import org.eclipse.swt.events.KeyEvent
+import org.junit.jupiter.api.^extension.ExtendWith
 
 /**
  * Eclipse plugin test for completion. 
@@ -81,24 +71,34 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
     @Inject
     IResourceFactory resourceFactory;
 
-    private Model model;
-    private EObject currentElement;
+    Model model;
+    EObject currentElement;
+
+    Map<String, Primitive> dataTypes = new HashMap<String, Primitive>()
+
+    val testModel = '''
+        {
+            "type Boolean": { name: "boolean" },
+            "package package1": {
+                "package package1_a": {
+                    "entity E1": {
+                        "member boolean1": { type: "boolean" }
+                    },
+                    "entity E2" : {
+                        "member boolean2": { type: "boolean" }
+                    }
+                }
+            },
+            "package package2": {
+            }
+        }
+    '''
 
     @BeforeEach
     def void createModel() {
-        model = ModelBuilder.create.withName("demo").build
-        val package1 = PackageBuilder.create.withName("package1").build
-        val package2 = PackageBuilder.create.withName("package2").build
-        val package1_a = PackageBuilder.create.withName("package1_a").build
-        PackageBuilder.use(package1).withElements(package1_a).build
-        ModelBuilder.use(model).withElements(#[package1, package2]).build
-        val booleanType = BooleanTypeBuilder.create.withName("boolean").build
-        val boolean1 = DataMemberBuilder.create.withName("boolean1").withDataType(booleanType).build
-        val boolean2 = DataMemberBuilder.create.withName("boolean2").withDataType(booleanType).build
-        val e1 = EntityTypeBuilder.create.withName("E1").withAttributes(boolean1).build
-        val e12 = EntityTypeBuilder.create.withName("E12").withAttributes(boolean2).build
-        PackageBuilder.use(package1_a).withElements(#[e1, e12]).build
-        currentElement = boolean1
+        model = createModelFromJson(testModel);
+        var entityType = model.getElementByName("demo::package1::package1_a::E1")
+        currentElement = (entityType as EntityType).attributes.findFirst[it | it.name.equals("boolean1")]
     }
 
     @Test def void namespace() {
@@ -108,11 +108,11 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
         newBuilder.append("demo::").assertText("package1", "package2")
         newBuilder.append("demo::package1::").assertText("package1_a")
     }
-    
+
     @Test def void attribute() {
         newBuilder.append("demo::package1::package1_a::E1.").assertText("boolean1")
     }
-    
+
     @Test
     @EnabledIfSystemProperty(named="interactive", matches="true")
     def void interactive() {
@@ -160,13 +160,17 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
                     for (ICompletionProposal p : proposals) {
                         val proposal = p as ConfigurableCompletionProposal
                         var replacedString = "";
-                        if (textArea.text.length != 0 && textArea.text.length - proposal.replaceContextLength - 1 > 0) {
-                            replacedString = textArea.getText(0, textArea.text.length - proposal.replaceContextLength - 1)
+                        val empty = textArea.text.length == 0
+                        || proposal.replacementLength == 0
+                        if (!empty) {
+                            replacedString = textArea.getText(proposal.replacementOffset,
+                                proposal.replacementOffset + proposal.replacementLength-1)
                         }
                         val proposalStringBuilder = new StringBuilder()
                         proposalStringBuilder.append(proposal.replacementString)
                         proposalStringBuilder.insert(proposal.cursorPosition, "|");
-                        var result = proposal.displayString + " -> " + replacedString + "[" + proposalStringBuilder.toString + "]"
+                        var result = proposal.displayString + " -> " + replacedString + "[" +
+                            proposalStringBuilder.toString + "]"
                         results.add(result)
                     }
                     return results.toArray
@@ -214,4 +218,100 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
     def getCompletionList(String text, int cursorPosition) {
         newBuilder.append(text).computeCompletionProposals(cursorPosition)
     }
+    
+        val modelDeserializer = new JsonDeserializer<Model>() {
+
+        override deserialize(JsonElement json, Type type,
+            JsonDeserializationContext context) throws JsonParseException {
+            val model = ModelBuilder.create().withName("demo").build
+            val s = json.asJsonObject
+            s.keySet.forEach [
+                if (it.startsWith("type")) {
+                    if (it.endsWith("Boolean")) {
+                        var builder = context.deserialize(s.getAsJsonObject(it),
+                            typeof(BooleanTypeBuilder)) as BooleanTypeBuilder
+                        var newType = builder.build
+                        dataTypes.put(newType.name, newType)
+                        ModelBuilder.use(model).withElements(newType).build
+                    }
+                } else if (it.startsWith("package")) {
+                    var builder = context.deserialize(s.getAsJsonObject(it), typeof(PackageBuilder)) as PackageBuilder
+                    builder.withName(it.replaceAll("package ", ""))
+                    ModelBuilder.use(model).withElements(builder.build).build
+                }
+            ]
+            return ModelBuilder.use(model).build
+        }
+
+    }
+
+    val booleanTypeDeserializer = new JsonDeserializer<BooleanTypeBuilder> {
+
+        override deserialize(JsonElement json, Type arg1, JsonDeserializationContext arg2) throws JsonParseException {
+            return BooleanTypeBuilder.create.withName((json as JsonObject).get("name").asString)
+        }
+    }
+
+    val packageDeserializer = new JsonDeserializer<PackageBuilder> {
+
+        override deserialize(JsonElement json, Type type,
+            JsonDeserializationContext context) throws JsonParseException {
+            val newPackage = PackageBuilder.create().build()
+            (json as JsonObject).keySet.forEach [
+                if (it.startsWith("package")) {
+                    var packageBuilder = context.deserialize((json as JsonObject).getAsJsonObject(it),
+                        typeof(PackageBuilder)) as PackageBuilder
+                    packageBuilder.withName(it.replaceAll("package ", ""))
+                    PackageBuilder.use(newPackage).withElements(packageBuilder.build).build
+                } else if (it.startsWith("entity")) {
+                    var entityBuilder = context.deserialize((json as JsonObject).getAsJsonObject(it),
+                        typeof(EntityTypeBuilder)) as EntityTypeBuilder
+                    entityBuilder.withName(it.replaceAll("entity ", ""))
+                    PackageBuilder.use(newPackage).withElements(entityBuilder.build).build
+                }
+            ]
+            return PackageBuilder.use(newPackage)
+        }
+    }
+
+    val entityDeserializer = new JsonDeserializer<EntityTypeBuilder> {
+
+        override deserialize(JsonElement json, Type type,
+            JsonDeserializationContext context) throws JsonParseException {
+            val newEntity = EntityTypeBuilder.create().build()
+            (json as JsonObject).keySet.forEach [
+                if (it.startsWith("member")) {
+                    var memberBuilder = context.deserialize((json as JsonObject).getAsJsonObject(it),
+                        typeof(DataMemberBuilder)) as DataMemberBuilder
+                    memberBuilder.withName(it.replaceAll("member ", ""))
+                    EntityTypeBuilder.use(newEntity).withAttributes(memberBuilder.build).build
+                }
+            ]
+            return EntityTypeBuilder.use(newEntity)
+        }
+    }
+
+    val dataMemberDeserializer = new JsonDeserializer<DataMemberBuilder> {
+
+        override deserialize(JsonElement json, Type type,
+            JsonDeserializationContext context) throws JsonParseException {
+            val jsonObject = json as JsonObject
+            return DataMemberBuilder.create.withDataType(dataTypes.get(jsonObject.get("type").asString))
+        }
+    }
+
+    def Model createModelFromJson(String json) {
+        val gsonBuilder = new GsonBuilder();
+        gsonBuilder.registerTypeAdapter(typeof(Model), modelDeserializer)
+        gsonBuilder.registerTypeAdapter(typeof(BooleanTypeBuilder), booleanTypeDeserializer)
+        gsonBuilder.registerTypeAdapter(typeof(PackageBuilder), packageDeserializer)
+        gsonBuilder.registerTypeAdapter(typeof(EntityTypeBuilder), entityDeserializer)
+        gsonBuilder.registerTypeAdapter(typeof(DataMemberBuilder), dataMemberDeserializer)
+        val gson = gsonBuilder.create
+        var result = gson.fromJson(testModel, Model)        
+        return result
+
+    }
+
+    
 }

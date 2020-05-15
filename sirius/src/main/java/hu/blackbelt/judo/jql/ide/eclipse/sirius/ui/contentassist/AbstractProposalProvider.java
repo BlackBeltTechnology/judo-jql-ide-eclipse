@@ -37,7 +37,7 @@ public abstract class AbstractProposalProvider {
 		expressionBuilderProvider = new ExpressionBuilderProvider(currentEntity);
 	}
 
-	protected abstract List<String> getProposalStrings();
+	protected abstract List<Proposal> getProposals();
 
 	protected Expression createExpression(JqlExpression jqlExpression) {
 		return expressionBuilderProvider.createExpression(currentEntity, jqlExpression);
@@ -71,4 +71,67 @@ public abstract class AbstractProposalProvider {
 		}
 	}
 
+	public static class Proposal {
+		
+		private String text;
+		private String displayText;
+		private String prefix;
+		private int priority;
+		
+		public static class Builder {
+			
+			private Proposal proposal = new Proposal();
+			
+			public Builder withText(String text) {
+				proposal.text = text;
+				return this;
+			}
+			
+			public Builder withDisplayText(String text) {
+				proposal.displayText = text;
+				return this;
+			}
+			
+			public Builder withPrefix(String prefix) {
+				proposal.prefix = prefix;
+				return this;
+			}
+			
+			public Builder withPriority(int priority) {
+				proposal.priority = priority;
+				return this;
+			}
+			
+			public Proposal build() {
+				if (proposal.displayText == null) {
+					if (proposal.prefix != null) {
+						proposal.displayText = proposal.prefix + proposal.text;
+					} else {
+						proposal.displayText = proposal.text;
+					}
+				}
+				return proposal;
+			}
+		}
+
+		public String getText() {
+			return text;
+		}
+
+		public String getDisplayText() {
+			return displayText;
+		}
+
+		public String getPrefix() {
+			return prefix;
+		}
+
+		public int getPriority() {
+			return priority;
+		}
+
+	}
+	
+	
+	
 }

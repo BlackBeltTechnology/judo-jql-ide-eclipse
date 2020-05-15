@@ -9,6 +9,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 
 import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
+import hu.blackbelt.judo.meta.esm.structure.DataMember;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
@@ -24,8 +25,8 @@ public class FeatureNameProposalProvider extends AbstractProposalProvider {
 	}
 
 	@Override
-	protected List<String> getProposalStrings() {
-		List<String> result = new ArrayList<>();
+	protected List<Proposal> getProposals() {
+		List<Proposal> result = new ArrayList<>();
 		EObject featureContainer = model.eContainer();
 		if (featureContainer instanceof NavigationExpression) {
 			NavigationExpression copy = (NavigationExpression) EcoreUtil.copy(featureContainer);
@@ -46,10 +47,24 @@ public class FeatureNameProposalProvider extends AbstractProposalProvider {
 		
 	}
 
-	private List<String> getEntityCompletion(EntityType objectType) {
+	private List<Proposal> getEntityCompletion(EntityType objectType) {
 		return objectType.eContents().stream()
 				.filter(elem -> elem instanceof PrimitiveTypedElement || elem instanceof ReferenceTypedElement)
-				.map(elem -> ((NamedElement) elem).getName()).collect(Collectors.toList());
+				.map(elem -> new Proposal.Builder()
+						.withText(((NamedElement) elem).getName())
+						.withDisplayText(getDisplayText((NamedElement)elem))
+						.build())
+				.collect(Collectors.toList());
+	}
+	
+	private String getDisplayText(NamedElement elem) {
+		if (elem instanceof PrimitiveTypedElement) {
+			return elem.getName() + " : " + ((PrimitiveTypedElement) elem).getDataType().getName();
+		} else if (elem instanceof ReferenceTypedElement) {
+			return elem.getName() + " : " + ((ReferenceTypedElement)elem).getTarget().getName();
+		} else {
+			return elem.getName();
+		}
 	}
 
 }
