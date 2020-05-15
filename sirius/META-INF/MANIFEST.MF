@@ -28,7 +28,8 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.sirius.diagram.ui,
  org.eclipse.gmf.runtime.diagram.ui,
  org.eclipse.sirius.ecore.extender,
- org.eclipse.sirius.tree.ui
+ org.eclipse.sirius.tree.ui,
+ com.google.gson;bundle-version="2.8.2"
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy
@@ -43,4 +44,5 @@ Import-Package: hu.blackbelt.judo.meta.expression,
  org.eclipse.sirius.ui.business.api.editor,
  org.eclipse.ui.navigator
 Export-Package: hu.blackbelt.judo.jql.ide.eclipse.sirius,
-  hu.blackbelt.judo.jql.ide.eclipse.sirius.model
+  hu.blackbelt.judo.jql.ide.eclipse.sirius.model,
+  hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport
