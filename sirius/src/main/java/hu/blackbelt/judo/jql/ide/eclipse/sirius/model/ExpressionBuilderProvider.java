@@ -1,30 +1,48 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.model;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 
+import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.expression.Expression;
+import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
+import hu.blackbelt.judo.meta.expression.builder.jql.ExpressionBuildingVariableResolver;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilder;
 import hu.blackbelt.judo.meta.expression.support.ExpressionModelResourceSupport;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
 
 public class ExpressionBuilderProvider {
 
-	private JqlExpressionBuilder expressionBuilder;
+	protected JqlExpressionBuilder expressionBuilder;
 
-	private EsmModelAdapter modelAdapter;
+	protected EsmModelAdapter modelAdapter;
+
+	private TypeName typeName;
 
 	public ExpressionBuilderProvider(EObject currentEntity) {
+		this(currentEntity, EsmModelAdapter.class);
+	}
+	
+	public ExpressionBuilderProvider(EObject currentEntity, Class<? extends EsmModelAdapter> modelAdapterClass) {
 		if (modelAdapter == null) {
 			ResourceSet esmResourceSet = currentEntity.eResource().getResourceSet();
 			ExpressionModelResourceSupport expressionModelResourceSupport = ExpressionModelResourceSupport
 					.expressionModelResourceSupportBuilder().uri(URI.createURI("urn:sirius.judo-meta-expression"))
 					.build();
-			modelAdapter = new EsmModelAdapter(esmResourceSet, esmResourceSet);
+			try {
+				Constructor<? extends EsmModelAdapter> constructor = modelAdapterClass.getConstructor(ResourceSet.class, ResourceSet.class);
+				modelAdapter = constructor.newInstance(esmResourceSet, esmResourceSet);
+			} catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+				new RuntimeException(e);
+			}
 			expressionBuilder = new JqlExpressionBuilder<>(modelAdapter, expressionModelResourceSupport.getResource());
+			typeName = modelAdapter.getTypeName((NamespaceElement) currentEntity).get();
 		}
 	}
 	
@@ -36,8 +54,17 @@ public class ExpressionBuilderProvider {
 		return expressionBuilder.createExpression(currentEntity, jqlExpression);		
 	}
 	
+	public Expression createExpression(EntityType currentEntity, JqlExpression jqlExpression, ExpressionBuildingVariableResolver context) {
+		return expressionBuilder.createExpression(currentEntity, jqlExpression, context);		
+	}
+
+	
 	public EsmModelAdapter getModelAdapter() {
 		return modelAdapter;
 	}
-
+	
+	public TypeName getTypeName() {
+		return typeName;
+	}
+	
 }

@@ -9,6 +9,7 @@ import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.TypeName;
@@ -22,32 +23,23 @@ public abstract class AbstractProposalProvider {
 	protected EntityType currentEntity;
 	protected ContentAssistContext context;
 	protected Model esmModel;
-	protected ExpressionBuilderProvider expressionBuilderProvider;
+	protected EObject currentProperty;
 
 	public AbstractProposalProvider(EObject model, ContentAssistContext context) {
 		this.model = model;
 		this.context = context;
-		EObject currentProperty = getCurrentProperty(context);
+		currentProperty = getCurrentProperty(context);
 		currentEntity = ResourceHelper.getSelfType(currentProperty);
 		EObject esmModel = currentEntity;
 		while (!(esmModel.eContainer() == null || esmModel instanceof Model)) {
 			esmModel = esmModel.eContainer();
 		}
 		this.esmModel = (Model) esmModel;
-		expressionBuilderProvider = new ExpressionBuilderProvider(currentEntity);
 	}
 
-	protected abstract List<Proposal> getProposals();
+	public abstract List<Proposal> getProposals();
 
-	protected Expression createExpression(JqlExpression jqlExpression) {
-		return expressionBuilderProvider.createExpression(currentEntity, jqlExpression);
-	}
-
-	protected EsmModelAdapter getModelAdapter() {
-		return expressionBuilderProvider.getModelAdapter();
-	}
-
-	protected TypeName getTypeName(List<String> namespaceElements) {
+	public TypeName getTypeName(List<String> namespaceElements) {
 		TypeName typeName;
 		if (namespaceElements.size() == 1) {
 			typeName = TypeNameBuilder.create().withName(namespaceElements.get(0)).build();
@@ -66,10 +58,14 @@ public abstract class AbstractProposalProvider {
 		XtextSourceViewer viewer = (XtextSourceViewer) context.getViewer();
 		if (viewer != null && viewer.getData("currentProperty") != null) {
 			return (EObject) viewer.getData("currentProperty");
+		} else if (viewer != null && viewer.getData("currentOperation") != null) {
+			return (EObject) viewer.getData("currentOperation");
 		} else {
 			return ResourceHelper.getCurrentProperty(context.getResource().getResourceSet());
 		}
 	}
+	
+	public abstract EsmModelAdapter getExpressionModelAdapter();
 
 	public static class Proposal {
 		
@@ -131,7 +127,10 @@ public abstract class AbstractProposalProvider {
 		}
 
 	}
-	
+
+	public Model getEsmModel() {
+		return esmModel;
+	}
 	
 	
 }

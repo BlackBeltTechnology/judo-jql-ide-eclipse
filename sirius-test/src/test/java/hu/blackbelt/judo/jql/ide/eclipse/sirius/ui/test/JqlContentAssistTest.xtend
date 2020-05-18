@@ -3,9 +3,8 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.test
 import com.google.inject.Inject
 import com.google.inject.Provider
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper
-//import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestHelper
-//import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestHelper.InteractiveDialog
-import hu.blackbelt.judo.meta.esm.namespace.Model
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport.InteractiveDialog
 import hu.blackbelt.judo.meta.esm.structure.DataFeature
 import hu.blackbelt.judo.meta.esm.structure.EntityType
 import java.io.InputStream
@@ -25,7 +24,6 @@ import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.TestInstance.Lifecycle
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
 import org.junit.jupiter.api.^extension.ExtendWith
-import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport
 
 /**
  * Eclipse plugin test for completion. 
@@ -38,9 +36,7 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
     @Inject
     IResourceFactory resourceFactory
 
-//    SiriusContentAssistTestHelper helper = new SiriusContentAssistTestHelper()
-
-    SiriusContentAssistTestSupport helper = new SiriusContentAssistTestSupport()
+    SiriusContentAssistTestSupport helper
 
     /*
      * We need to replace the default resource factory with the one provided by
@@ -69,22 +65,18 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
         }
     '''
 
-    Model model
-
-    DataFeature currentElement
-
     @BeforeEach
     def void createModel() {
-//        model = helper.createModelFromJson(testModel);
-        var entityType = model.getElementByName("demo::package1::package1_a::E1")
+        helper = new SiriusContentAssistTestSupport(testModel);
+        var entityType = helper.model.getElementByName("demo::package1::package1_a::E1")
         currentElement = (entityType as EntityType).attributes.findFirst[it|it.name.equals("boolean1")]
     }
 
     @Test
     @EnabledIfSystemProperty(named="interactive", matches="true")
     def void interactive() {
-//        val dialog = new InteractiveDialog(completionListSupplier)
-//        dialog.open();
+        val dialog = new InteractiveDialog(completionListSupplier)
+        dialog.open();
     }
 
     var completionListSupplier = new BiFunction<String, Integer, List<ICompletionProposal>>() {
@@ -94,6 +86,8 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
         }
 
     }
+    
+    DataFeature currentElement
 
     @Test def void namespace() {
         newBuilder.assertProposal("self")
@@ -115,9 +109,9 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
         set.resources.add(result)
         var resource = result as XtextResource
         var modelResource = resource.resourceSet.createResource(URI.createURI("model_synthetic"))
-        modelResource.contents.add(model)
+        modelResource.contents.add(helper.getModel())
         set.resources.add(modelResource)
-        set.resources.add(ResourceHelper.createCurrentElementPathResource(model, currentElement, resourceFactory))
+        set.resources.add(ResourceHelper.createCurrentElementPathResource(helper.getModel(), currentElement, resourceFactory))
         return resource
     }
 
