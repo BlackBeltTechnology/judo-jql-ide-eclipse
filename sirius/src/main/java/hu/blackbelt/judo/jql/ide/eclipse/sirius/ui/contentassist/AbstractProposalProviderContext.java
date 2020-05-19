@@ -3,14 +3,17 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.util.builder.TypeNameBuilder;
+import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
 
 public abstract class AbstractProposalProviderContext {
 
@@ -66,6 +69,42 @@ public abstract class AbstractProposalProviderContext {
 
 	public ContentAssistContext getContentAssistContext() {
 		return contentAssistContext;
+	}
+	
+	/**
+	 * Some proposal providers need to remove an element form the parsed tree to allow building expressions, e.g. the last invalid segment from a qualified name.
+	 * However, this must be done on a copy, this method provides that.
+	 * @param parent The type of the element, which will be used for building the expression.
+	 * @param descendant The element that must be removed from its container
+	 * @return A copy of the descendant's ancestor, with the given type, or null if the appropriate ancestor was not found.
+	 */
+	public static <PARENT_TYPE extends EObject> PARENT_TYPE deleteFromParentCopy(Class<? extends PARENT_TYPE> parent, EObject descendant) {
+		PARENT_TYPE rootCaller = findParent(parent, descendant);
+		String path = EcoreUtil.getRelativeURIFragmentPath(rootCaller, descendant);
+		PARENT_TYPE copy = EcoreUtil.copy(rootCaller);
+		EObject copiedDescendant = EcoreUtil.getEObject(copy, path);
+		EcoreUtil.replace(copiedDescendant, null);
+		return copy;
+	}
+	
+	public static <DESCENDANT_TYPE extends EObject> DESCENDANT_TYPE replaceRootWithCopy(Class<? extends EObject> parent, DESCENDANT_TYPE descendant) {
+		EObject rootCaller = findParent(parent, descendant);
+		String path = EcoreUtil.getRelativeURIFragmentPath(rootCaller, descendant);
+		EObject rootCopy = EcoreUtil.copy(rootCaller);
+		DESCENDANT_TYPE copiedDescendant = (DESCENDANT_TYPE) EcoreUtil.getEObject(rootCopy, path);
+		return copiedDescendant;
+	}
+	
+	private static <PARENT_TYPE extends EObject> PARENT_TYPE findParent(Class<? extends PARENT_TYPE> parentClass, EObject descendant) {
+		EObject eContainer = descendant.eContainer();
+		if (parentClass.isInstance(eContainer)) {
+			return (PARENT_TYPE) eContainer;
+		} else if (eContainer == null) {
+			return null;
+		} else {
+			return findParent(parentClass, descendant.eContainer());
+		}
+
 	}
 
 }

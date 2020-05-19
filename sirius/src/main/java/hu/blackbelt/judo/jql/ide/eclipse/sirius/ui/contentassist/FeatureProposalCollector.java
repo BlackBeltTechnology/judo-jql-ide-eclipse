@@ -4,9 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.eclipse.emf.ecore.EObject;
+
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.Proposal;
 import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
+import hu.blackbelt.judo.meta.esm.structure.DataMember;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
@@ -35,13 +39,27 @@ public class FeatureProposalCollector {
 				.map(elem -> new Proposal.Builder()
 						.withText(((NamedElement) elem).getName())
 						.withDisplayText(getDisplayText((NamedElement)elem))
+						.withImage(getImage(elem))
+						.withPriority(elem instanceof PrimitiveTypedElement ? 100 : 50)
 						.build())
 				.collect(Collectors.toList());
 	}
 	
+	private String getImage(EObject elem) {
+		String image = null;
+		if (elem instanceof DataMember) {
+			if (MemberType.DERIVED.equals(((DataMember)elem).getMemberType())) {
+				image = "attribute_ro.png";
+			} else {
+				image = "attribute.png";
+			}
+		}
+		return image;
+	}
+
 	private String getDisplayText(NamedElement elem) {
 		if (elem instanceof PrimitiveTypedElement) {
-			return elem.getName() + " : " + ((PrimitiveTypedElement) elem).getDataType().getName();
+			return elem.getDisplayLabel();
 		} else if (elem instanceof ReferenceTypedElement) {
 			ReferenceTypedElement rte = (ReferenceTypedElement) elem;
 			return elem.getName() + " : " + rte.getTarget().getName() + " " + rte.getCardinalityLabel();

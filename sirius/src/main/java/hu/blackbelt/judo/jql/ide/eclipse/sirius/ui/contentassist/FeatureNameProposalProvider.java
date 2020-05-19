@@ -31,12 +31,11 @@ public class FeatureNameProposalProvider extends AbstractProposalProvider<Expres
 			Expression expression = context.createExpression(copy);
 			result.addAll(new FeatureProposalCollector().getProposals(context, expression));
 		} else if (featureContainer instanceof FunctionCall) {
-			FunctionCall functionCall = (FunctionCall) featureContainer;
 			// the last feature will be null, as this is what we're currently completing
-			functionCall.getFeatures().remove(functionCall.getFeatures().size()-1);
-			JqlExpression jqlExpression = (JqlExpression) featureContainer.eContainer().eContainer();
-			FunctionedExpression copy = (FunctionedExpression) EcoreUtil.copy(jqlExpression);
-			Expression expression = context.createExpression(copy);
+			FunctionCall functionCall = (FunctionCall) featureContainer;
+			FunctionCall functionCallCopy = AbstractProposalProviderContext.replaceRootWithCopy(FunctionedExpression.class, functionCall);
+			functionCallCopy.getFeatures().remove(functionCallCopy.getFeatures().size()-1);
+			Expression expression = context.createExpression((JqlExpression) EcoreUtil.getRootContainer(functionCallCopy));
 			result.addAll(new FeatureProposalCollector().getProposals(context, expression));
 		}
 		

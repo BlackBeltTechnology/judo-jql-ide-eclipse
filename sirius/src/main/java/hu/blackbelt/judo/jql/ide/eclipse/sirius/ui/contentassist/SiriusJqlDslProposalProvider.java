@@ -3,10 +3,14 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.text.contentassist.ICompletionProposal;
 import org.eclipse.jface.viewers.StyledString;
+import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.Keyword;
 import org.eclipse.xtext.RuleCall;
+import org.eclipse.xtext.ui.PluginImageHelper;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 import org.eclipse.xtext.ui.editor.contentassist.ICompletionProposalAcceptor;
+
+import com.google.inject.Inject;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.Proposal;
 import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvider;
@@ -14,7 +18,10 @@ import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvide
 public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider {
 
 	private ExpressionProposalProviderContext context;
-	
+	private static final String IMAGE_LOCATION = "platform:/plugin/hu.blackbelt.judo.meta.esm.designer/%s";
+	@Inject
+	PluginImageHelper imageHelper;
+
 	private ExpressionProposalProviderContext getContext(ContentAssistContext contentAssistContext) {
 		if (context == null) {
 			context = new ExpressionProposalProviderContext(contentAssistContext);
@@ -34,13 +41,28 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 			ICompletionProposalAcceptor acceptor) {
 		acceptProposals(new QualifiedNameElementProposalProvider(model, getContext(context)), context, acceptor);
 	}
-
-	private void acceptProposals(AbstractProposalProvider<ExpressionProposalProviderContext> provider, ContentAssistContext context,
+	
+	@Override
+	public void completeFunction_Name(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
+		acceptProposals(new FunctionNameProposalProvider(model, getContext(context)), context, acceptor);
+	}
+
+	private void acceptProposals(AbstractProposalProvider<ExpressionProposalProviderContext> provider,
+			ContentAssistContext context, ICompletionProposalAcceptor acceptor) {
+		ContentAssistContext newContext = context;
 		for (Proposal proposal : provider.getProposals()) {
+			if (proposal.getPrefixMatcher() != null) {
+				newContext = context.copy().setMatcher(proposal.getPrefixMatcher()).toContext();
+			}
 			ICompletionProposal completionProposal = createCompletionProposal(proposal.getText(),
-					new StyledString(proposal.getDisplayText()), null, proposal.getPriority(),
-					proposal.getPrefix() != null ? proposal.getPrefix() : context.getPrefix(), context);
+					new StyledString(proposal.getDisplayText()),
+					proposal.getImage() != null
+							? imageHelper.getImage(String.format(IMAGE_LOCATION, proposal.getImage()))
+							: null,
+					proposal.getPriority(), proposal.getPrefix() != null ? proposal.getPrefix() + newContext.getPrefix()
+							: newContext.getPrefix(),
+					newContext);
 			acceptor.accept(completionProposal);
 		}
 	}

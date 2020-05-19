@@ -18,22 +18,30 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 	public ExpressionProposalProviderContext(ContentAssistContext contentAssistContext) {
 		this(contentAssistContext, ExpressionBuilderProvider.class);
 	}
-	
-	public ExpressionProposalProviderContext(ContentAssistContext contentAssistContext, Class<? extends ExpressionBuilderProvider> expressionBuilderProviderClass) {
+
+	public ExpressionProposalProviderContext(ContentAssistContext contentAssistContext,
+			Class<? extends ExpressionBuilderProvider> expressionBuilderProviderClass) {
 		super(contentAssistContext);
 		try {
-				expressionBuilderProvider = expressionBuilderProviderClass.getConstructor(EObject.class).newInstance(getCurrentEntity());
+			expressionBuilderProvider = expressionBuilderProviderClass.getConstructor(EObject.class)
+					.newInstance(getCurrentEntity());
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException
 				| NoSuchMethodException | SecurityException e) {
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 	protected Expression createExpression(JqlExpression jqlExpression) {
-		return expressionBuilderProvider.createExpression(getCurrentEntity(), jqlExpression);
+		try {
+			return expressionBuilderProvider.createExpression(getCurrentEntity(), jqlExpression);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
-	
-	public Expression createExpression(JqlExpression jqlExpression, ExpressionBuildingVariableResolver variableResolver) {
+
+	public Expression createExpression(JqlExpression jqlExpression,
+			ExpressionBuildingVariableResolver variableResolver) {
 		return expressionBuilderProvider.createExpression(getCurrentEntity(), jqlExpression, variableResolver);
 	}
 
