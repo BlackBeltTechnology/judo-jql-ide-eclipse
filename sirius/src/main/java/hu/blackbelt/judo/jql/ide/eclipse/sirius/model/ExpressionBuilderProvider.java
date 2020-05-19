@@ -2,6 +2,7 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.model;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.UUID;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;

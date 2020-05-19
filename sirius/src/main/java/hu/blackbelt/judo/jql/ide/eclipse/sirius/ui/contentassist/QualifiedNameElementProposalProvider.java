@@ -18,9 +18,9 @@ import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.jql.jqldsl.NavigationExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
-public class QualifiedNameElementProposalProvider extends AbstractExpressionProposalProvider {
+public class QualifiedNameElementProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
 
-	public QualifiedNameElementProposalProvider(EObject model, ContentAssistContext context) {
+	public QualifiedNameElementProposalProvider(EObject model, ExpressionProposalProviderContext context) {
 		super(model, context);
 
 	}
@@ -28,16 +28,16 @@ public class QualifiedNameElementProposalProvider extends AbstractExpressionProp
 	@Override
 	public List<Proposal> getProposals() {
 		List<Proposal> result = new ArrayList<>();
-		if (model instanceof NavigationExpression) {
+		if (xtextModel instanceof NavigationExpression) {
 			// we are completing a navigation, actually beginning of a qualified name
 			// the qName in the navigation expression is not yet valid, so we must ignore or
 			// continue
 			return startQualifiedName();
-		} else if (model instanceof QualifiedName) {
+		} else if (xtextModel instanceof QualifiedName) {
 			// we are completing a qualified name segment
-			QualifiedName qName = (QualifiedName) model;
-			result.addAll(new NamespaceElementProposalCollector().getProposals(this, qName));
-		} else if (model == null) {
+			QualifiedName qName = (QualifiedName) xtextModel;
+			result.addAll(new NamespaceElementProposalCollector().getProposals(context, qName));
+		} else if (xtextModel == null) {
 			// we are at the beginning
 			result.addAll(startQualifiedName());
 		}
@@ -47,9 +47,9 @@ public class QualifiedNameElementProposalProvider extends AbstractExpressionProp
 	private List<Proposal> startQualifiedName() {
 		List<Proposal> topLevelElements = new ArrayList<>();
 		topLevelElements.add(new Proposal.Builder().withText("self").build());
-		Stream<EntityType> allContents = EsmUtils.getAllContents(esmModel, EntityType.class);
+		Stream<EntityType> allContents = EsmUtils.getAllContents(context.getEsmModel(), EntityType.class);
 		allContents.forEach(entity -> topLevelElements.add(new Proposal.Builder().withText(entity.getName()).build()));
-		topLevelElements.add(new Proposal.Builder().withText(esmModel.getName()).build());
+		topLevelElements.add(new Proposal.Builder().withText(context.getEsmModel().getName()).build());
 		return topLevelElements;
 	}
 

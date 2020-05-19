@@ -8,6 +8,6 @@ import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposa
 
 public interface ProposalCollector<T extends EObject> {
 
-	List<Proposal> getProposals(AbstractExpressionProposalProvider proposalProvider, T object);
+	List<Proposal> getProposals(ExpressionProposalProviderContext proposalProvider, T object);
 
 }

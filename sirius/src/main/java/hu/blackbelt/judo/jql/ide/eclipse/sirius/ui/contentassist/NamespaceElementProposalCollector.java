@@ -7,30 +7,33 @@ import java.util.Optional;
 import org.eclipse.emf.common.util.EList;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.Proposal;
+import hu.blackbelt.judo.meta.esm.measure.Measure;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.Namespace;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.type.Primitive;
 import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
 public class NamespaceElementProposalCollector {
 
-	public List<Proposal> getProposals(AbstractExpressionProposalProvider proposalProvider, QualifiedName qName) {
+	public List<Proposal> getProposals(ExpressionProposalProviderContext context, QualifiedName qName) {
 		List<Proposal> result = new ArrayList<>();
 		EList<String> namespaceElements = qName.getNamespaceElements();
 		if (namespaceElements.size() != 0) {
 			Optional<Namespace> namespaceOptional = Optional.empty();
 			if (namespaceElements.size() == 1) {
 				// add model name to completion
-				if (proposalProvider.getEsmModel().getName().equals(namespaceElements.get(0))) {
-					namespaceOptional = Optional.of(proposalProvider.getEsmModel());
+				if (context.getEsmModel().getName().equals(namespaceElements.get(0))) {
+					namespaceOptional = Optional.of(context.getEsmModel());
 				}
 			} else {
 				// find the namespace
-				Optional<? extends NamespaceElement> optional = proposalProvider.getExpressionModelAdapter()
-						.get(proposalProvider.getTypeName(namespaceElements));
+				Optional<? extends NamespaceElement> optional = context.getExpressionModelAdapter()
+						.get(context.getTypeName(namespaceElements));
 				namespaceOptional = optional.filter(ne -> ne instanceof Namespace).map(ne -> (Namespace) ne);
 			}
 			// add all elements from the namespace
@@ -41,9 +44,10 @@ public class NamespaceElementProposalCollector {
 				while (i < elementsToAdd.size()) {
 					NamespaceElement elementToAdd = elementsToAdd.get(i);
 					if (elementToAdd instanceof hu.blackbelt.judo.meta.esm.namespace.Package
-							|| elementToAdd instanceof EntityType) {
+							|| elementToAdd instanceof EntityType || elementToAdd instanceof TransferObjectType 
+							|| elementToAdd instanceof Primitive) {
 						int priority;
-						TypeName typeName = proposalProvider.getExpressionModelAdapter().getTypeName(elementToAdd).get();
+						TypeName typeName = context.getExpressionModelAdapter().getTypeName(elementToAdd).get();
 						priority = 100 - typeName.getNamespace().split("::").length;
 						String displayText = elementToAdd.getFQName();
 						String namespaceString;
@@ -65,7 +69,7 @@ public class NamespaceElementProposalCollector {
 				}
 			}
 		} else {
-			result.add(new Proposal.Builder().withText(proposalProvider.getEsmModel().getName()).build());
+			result.add(new Proposal.Builder().withText(context.getEsmModel().getName()).build());
 		}
 		return result;
 	}

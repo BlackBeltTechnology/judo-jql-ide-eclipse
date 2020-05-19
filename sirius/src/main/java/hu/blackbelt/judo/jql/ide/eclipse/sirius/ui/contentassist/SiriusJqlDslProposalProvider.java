@@ -13,20 +13,29 @@ import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvide
 
 public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider {
 
+	private ExpressionProposalProviderContext context;
+	
+	private ExpressionProposalProviderContext getContext(ContentAssistContext contentAssistContext) {
+		if (context == null) {
+			context = new ExpressionProposalProviderContext(contentAssistContext);
+		}
+		return context;
+	}
+	
 	@Override
 	public void complete_FeatureName(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		FeatureNameProposalProvider provider = new FeatureNameProposalProvider(model, context);
+		FeatureNameProposalProvider provider = new FeatureNameProposalProvider(model, getContext(context));
 		acceptProposals(provider, context, acceptor);
 	}
 
 	@Override
 	public void complete_QualifiedNameElement(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(new QualifiedNameElementProposalProvider(model, context), context, acceptor);
+		acceptProposals(new QualifiedNameElementProposalProvider(model, getContext(context)), context, acceptor);
 	}
 
-	private void acceptProposals(AbstractProposalProvider provider, ContentAssistContext context,
+	private void acceptProposals(AbstractProposalProvider<ExpressionProposalProviderContext> provider, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
 		for (Proposal proposal : provider.getProposals()) {
 			ICompletionProposal completionProposal = createCompletionProposal(proposal.getText(),

@@ -3,69 +3,22 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.xtext.ui.editor.XtextSourceViewer;
-import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 
-import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
-import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
-import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.util.builder.TypeNameBuilder;
-import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
 
-public abstract class AbstractProposalProvider {
+public abstract class AbstractProposalProvider<T extends AbstractProposalProviderContext> {
 
-	protected EObject model;
-	protected EntityType currentEntity;
-	protected ContentAssistContext context;
-	protected Model esmModel;
-	protected EObject currentProperty;
+	protected T context;
+	protected EObject xtextModel;
 
-	public AbstractProposalProvider(EObject model, ContentAssistContext context) {
-		this.model = model;
+	public AbstractProposalProvider(EObject model, T context) {
+		this.xtextModel = model;
 		this.context = context;
-		currentProperty = getCurrentProperty(context);
-		currentEntity = ResourceHelper.getSelfType(currentProperty);
-		EObject esmModel = currentEntity;
-		while (!(esmModel.eContainer() == null || esmModel instanceof Model)) {
-			esmModel = esmModel.eContainer();
-		}
-		this.esmModel = (Model) esmModel;
 	}
 
 	public abstract List<Proposal> getProposals();
-
-	public TypeName getTypeName(List<String> namespaceElements) {
-		TypeName typeName;
-		if (namespaceElements.size() == 1) {
-			typeName = TypeNameBuilder.create().withName(namespaceElements.get(0)).build();
-		} else if (namespaceElements.size() > 1) {
-			String lastSegment = namespaceElements.get(namespaceElements.size() - 1);
-			typeName = TypeNameBuilder.create().withName(lastSegment)
-					.withNamespace(String.join("::", namespaceElements.subList(0, namespaceElements.size() - 1)))
-					.build();
-		} else {
-			throw new IllegalArgumentException("Empty namespace elements");
-		}
-		return typeName;
-	}
-
-	private EObject getCurrentProperty(ContentAssistContext context) {
-		XtextSourceViewer viewer = (XtextSourceViewer) context.getViewer();
-		if (viewer != null && viewer.getData("currentProperty") != null) {
-			return (EObject) viewer.getData("currentProperty");
-		} else if (viewer != null && viewer.getData("currentOperation") != null) {
-			return (EObject) viewer.getData("currentOperation");
-		} else {
-			return ResourceHelper.getCurrentProperty(context.getResource().getResourceSet());
-		}
-	}
-	
-	public abstract EsmModelAdapter getExpressionModelAdapter();
 
 	public static class Proposal {
 		
@@ -128,9 +81,4 @@ public abstract class AbstractProposalProvider {
 
 	}
 
-	public Model getEsmModel() {
-		return esmModel;
-	}
-	
-	
 }

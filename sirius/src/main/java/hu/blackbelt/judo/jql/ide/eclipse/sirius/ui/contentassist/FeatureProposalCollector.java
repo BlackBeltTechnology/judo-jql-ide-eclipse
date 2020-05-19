@@ -9,26 +9,27 @@ import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.expression.CollectionExpression;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.ObjectExpression;
 
 public class FeatureProposalCollector {
 
-	public List<Proposal> getProposals(AbstractExpressionProposalProvider proposalProvider, Expression expression) {
+	public List<Proposal> getProposals(ExpressionProposalProviderContext proposalProvider, Expression expression) {
 		List<Proposal> result = new ArrayList<>();
 		if (expression instanceof ObjectExpression) {
 			ObjectExpression objectExpression = (ObjectExpression) expression;
-			EntityType objectType = (EntityType)objectExpression.getObjectType(proposalProvider.getExpressionModelAdapter());
+			TransferObjectType objectType = (TransferObjectType)objectExpression.getObjectType(proposalProvider.getExpressionModelAdapter());
 			result = getEntityCompletion(objectType);
 		} else if (expression instanceof CollectionExpression) {
 			CollectionExpression collectionExpression = (CollectionExpression) expression;
-			result = getEntityCompletion((EntityType)collectionExpression.getObjectType(proposalProvider.getExpressionModelAdapter()));
+			result = getEntityCompletion((TransferObjectType)collectionExpression.getObjectType(proposalProvider.getExpressionModelAdapter()));
 		}
 		return result;
 	}
 
-	private List<Proposal> getEntityCompletion(EntityType objectType) {
+	private List<Proposal> getEntityCompletion(TransferObjectType objectType) {
 		return objectType.eContents().stream()
 				.filter(elem -> elem instanceof PrimitiveTypedElement || elem instanceof ReferenceTypedElement)
 				.map(elem -> new Proposal.Builder()
@@ -42,7 +43,8 @@ public class FeatureProposalCollector {
 		if (elem instanceof PrimitiveTypedElement) {
 			return elem.getName() + " : " + ((PrimitiveTypedElement) elem).getDataType().getName();
 		} else if (elem instanceof ReferenceTypedElement) {
-			return elem.getName() + " : " + ((ReferenceTypedElement)elem).getTarget().getName();
+			ReferenceTypedElement rte = (ReferenceTypedElement) elem;
+			return elem.getName() + " : " + rte.getTarget().getName() + " " + rte.getCardinalityLabel();
 		} else {
 			return elem.getName();
 		}
