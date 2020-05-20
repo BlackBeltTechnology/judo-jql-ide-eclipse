@@ -17,8 +17,11 @@ import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.expression.TypeName;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
+import hu.blackbelt.judo.meta.expression.variable.Variable;
 import hu.blackbelt.judo.meta.jql.jqldsl.BinaryOperation;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
+import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 import hu.blackbelt.judo.meta.jql.jqldsl.NavigationExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
@@ -32,6 +35,12 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 	@Override
 	public List<Proposal> getProposals() {
 		List<Proposal> result = new ArrayList<>();
+		JqlExpressionBuildingContext variableResolver = new JqlExpressionBuildingContext();
+		context.addLambdaVariablesToScope(xtextModel, variableResolver);
+		for (Variable variable : variableResolver.getVariables()) {
+			String text = variable.getName();
+			result.add(new Proposal.Builder().withText(text).withPriority(Proposal.MAX_PRIORITY).build());
+		}
 		if (xtextModel instanceof QualifiedName) {
 			// we are completing a qualified name segment
 			QualifiedName qName = (QualifiedName) xtextModel;

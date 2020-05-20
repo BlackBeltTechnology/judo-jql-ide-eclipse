@@ -25,12 +25,16 @@ public abstract class AbstractProposalProvider<T extends AbstractProposalProvide
 	public abstract List<Proposal> getProposals();
 
 	public static class Proposal {
-
+		
+		public static final int MAX_PRIORITY = 10000;
+		
 		private String text;
 		private String displayText;
 		private String prefix;
 		private int priority;
 		private String image;
+		private String additionalInfo;
+		private int cursorPosition;
 
 		private PrefixMatcher prefixMatcher = new PrefixMatcher() {
 			@Override
@@ -67,6 +71,11 @@ public abstract class AbstractProposalProvider<T extends AbstractProposalProvide
 				proposal.image = image;
 				return this;
 			}
+			
+			public Builder withAdditionalInfo(String additionalInfo) {
+				proposal.additionalInfo = additionalInfo;
+				return this;
+			}
 
 			public Proposal build() {
 				if (proposal.displayText == null) {
@@ -76,6 +85,14 @@ public abstract class AbstractProposalProvider<T extends AbstractProposalProvide
 						proposal.displayText = proposal.text;
 					}
 				}
+				int cursorPosition = proposal.text.indexOf('|');
+				if (cursorPosition == -1) {
+					cursorPosition = proposal.text.length();
+				} else {
+					proposal.text = proposal.text.replaceAll("\\|", "");
+				}
+				proposal.cursorPosition = cursorPosition;
+				proposal.displayText = proposal.displayText.replaceAll("</?.*?>", "");
 				return proposal;
 			}
 		}
@@ -102,6 +119,14 @@ public abstract class AbstractProposalProvider<T extends AbstractProposalProvide
 
 		public PrefixMatcher getPrefixMatcher() {
 			return prefixMatcher;
+		}
+		
+		public String getAdditionalInfo() {
+			return additionalInfo;
+		}
+
+		public int getCursorPosition() {
+			return cursorPosition;
 		}
 
 	}

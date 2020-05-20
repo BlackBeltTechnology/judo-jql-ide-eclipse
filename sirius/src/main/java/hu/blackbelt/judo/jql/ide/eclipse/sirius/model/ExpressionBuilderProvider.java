@@ -26,11 +26,11 @@ public class ExpressionBuilderProvider {
 
 	private TypeName typeName;
 
-	public ExpressionBuilderProvider(EObject currentEntity) {
-		this(currentEntity, EsmModelAdapter.class);
+	public ExpressionBuilderProvider(EObject currentEntity, boolean resolveDerived) {
+		this(currentEntity, EsmModelAdapter.class, resolveDerived);
 	}
 	
-	public ExpressionBuilderProvider(EObject currentEntity, Class<? extends EsmModelAdapter> modelAdapterClass) {
+	public ExpressionBuilderProvider(EObject currentEntity, Class<? extends EsmModelAdapter> modelAdapterClass, boolean resolveDerived) {
 		if (modelAdapter == null) {
 			ResourceSet esmResourceSet = currentEntity.eResource().getResourceSet();
 			ExpressionModelResourceSupport expressionModelResourceSupport = ExpressionModelResourceSupport
@@ -43,6 +43,7 @@ public class ExpressionBuilderProvider {
 				new RuntimeException(e);
 			}
 			expressionBuilder = new JqlExpressionBuilder<>(modelAdapter, expressionModelResourceSupport.getResource());
+			expressionBuilder.setResolveDerived(resolveDerived);
 			typeName = modelAdapter.getTypeName((NamespaceElement) currentEntity).get();
 		}
 	}

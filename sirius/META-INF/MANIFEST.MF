@@ -34,9 +34,12 @@ Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy
 Import-Package: hu.blackbelt.judo.meta.expression,
+ hu.blackbelt.judo.meta.expression.variable,
  hu.blackbelt.judo.meta.expression.adapters,
  hu.blackbelt.judo.meta.expression.adapters.esm,
  hu.blackbelt.judo.meta.expression.builder.jql,
+ hu.blackbelt.judo.meta.expression.constant,
+ hu.blackbelt.judo.meta.expression.constant.util.builder,
  hu.blackbelt.judo.meta.expression.support,
  hu.blackbelt.judo.meta.expression.util.builder,
  org.eclipse.sirius.common.tools.api.interpreter;version="3.2.0",

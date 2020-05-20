@@ -1,5 +1,7 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
@@ -8,12 +10,19 @@ import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.expression.CollectionExpression;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
+import hu.blackbelt.judo.meta.expression.constant.Instance;
+import hu.blackbelt.judo.meta.expression.constant.util.builder.InstanceBuilder;
 import hu.blackbelt.judo.meta.expression.util.builder.TypeNameBuilder;
+import hu.blackbelt.judo.meta.jql.jqldsl.FunctionCall;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
+import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 
 public abstract class AbstractProposalProviderContext {
 
@@ -48,7 +57,7 @@ public abstract class AbstractProposalProviderContext {
 		}
 		return typeName;
 	}
-
+	
 	private EObject findCurrentProperty(ContentAssistContext context) {
 		return ResourceHelper.getCurrentProperty(context.getResource().getResourceSet());
 	}
@@ -87,7 +96,14 @@ public abstract class AbstractProposalProviderContext {
 		return copy;
 	}
 	
-	public static <DESCENDANT_TYPE extends EObject> DESCENDANT_TYPE replaceRootWithCopy(Class<? extends EObject> parent, DESCENDANT_TYPE descendant) {
+	/**
+	 * Replaces the given ancestor with a copy including all its children. To get the new root you can use EcoreUtil.getRootContainer().
+	 * @param <DESCENDANT_TYPE>
+	 * @param parent
+	 * @param descendant 
+	 * @return The copy of the descendant.
+	 */
+	public static <DESCENDANT_TYPE extends EObject> DESCENDANT_TYPE replaceAncestorWithCopy(Class<? extends EObject> parent, DESCENDANT_TYPE descendant) {
 		EObject rootCaller = findParent(parent, descendant);
 		String path = EcoreUtil.getRelativeURIFragmentPath(rootCaller, descendant);
 		EObject rootCopy = EcoreUtil.copy(rootCaller);

@@ -8,6 +8,7 @@ import org.eclipse.emf.ecore.EObject;
 import hu.blackbelt.judo.meta.expression.CollectionExpression;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.OrderedCollectionExpression;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionCall;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
@@ -31,14 +32,11 @@ public class FunctionNameProposalProvider extends AbstractProposalProvider<Expre
 	}
 
 	private void addProposals(List<Proposal> proposals, FunctionCall functionCall) {
+		JqlExpressionBuildingContext variableResolver = new JqlExpressionBuildingContext();
+		context.addLambdaVariablesToScope(functionCall, variableResolver);
 		FunctionedExpression copy = AbstractProposalProviderContext.deleteFromParentCopy(FunctionedExpression.class, functionCall);
-		Expression operandExpression = context.createExpression(copy);
-		if (operandExpression instanceof CollectionExpression) {
-			proposals.add(new Proposal.Builder().withText("sort").build());
-		}
-		if (operandExpression instanceof OrderedCollectionExpression) {
-			proposals.add(new Proposal.Builder().withText("head").build());
-		}
+		Expression operandExpression = context.createExpression(copy, variableResolver);
+		proposals.addAll(new FunctionProposalCollector().getProposals(context, operandExpression));
 	}
 	
 }
