@@ -1,15 +1,19 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport;
 
+import static java.util.stream.Collectors.toList;
+
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.BiFunction;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.text.contentassist.ICompletionProposal;
+import org.eclipse.jface.text.templates.TemplateProposal;
 import org.eclipse.jface.viewers.IStructuredContentProvider;
 import org.eclipse.jface.viewers.ListViewer;
 import org.eclipse.swt.SWT;
@@ -98,19 +102,24 @@ public class SiriusContentAssistTestSupport {
 					List<ICompletionProposal> proposals = (List<ICompletionProposal>) inputElement;
 					List<String> results = new ArrayList<>();
 					for (ICompletionProposal p : proposals) {
-						ConfigurableCompletionProposal proposal = (ConfigurableCompletionProposal) p;
-						String replacedString = "";
-						boolean empty = textArea.getText().length() == 0 || proposal.getReplacementLength() == 0;
-						if (!empty) {
-							replacedString = textArea.getText(proposal.getReplacementOffset(),
-									proposal.getReplacementOffset() + proposal.getReplacementLength() - 1);
+						if (p instanceof ConfigurableCompletionProposal) {
+							ConfigurableCompletionProposal proposal = (ConfigurableCompletionProposal) p;
+							String replacedString = "";
+							boolean empty = textArea.getText().length() == 0 || proposal.getReplacementLength() == 0;
+							if (!empty) {
+								replacedString = textArea.getText(proposal.getReplacementOffset(),
+										proposal.getReplacementOffset() + proposal.getReplacementLength() - 1);
+							}
+							StringBuilder proposalStringBuilder = new StringBuilder();
+							proposalStringBuilder.append(proposal.getReplacementString());
+							proposalStringBuilder.insert(proposal.getCursorPosition(), "|");
+							String result = proposal.getDisplayString() + " -> " + replacedString + "["
+									+ proposalStringBuilder.toString() + "]";
+							results.add(result);
+						} else if (p instanceof TemplateProposal) {
+							TemplateProposal templateProposal = (TemplateProposal) p;
+							results.add(templateProposal.getDisplayString());
 						}
-						StringBuilder proposalStringBuilder = new StringBuilder();
-						proposalStringBuilder.append(proposal.getReplacementString());
-						proposalStringBuilder.insert(proposal.getCursorPosition(), "|");
-						String result = proposal.getDisplayString() + " -> " + replacedString + "["
-								+ proposalStringBuilder.toString() + "]";
-						results.add(result);
 					}
 					return results.toArray();
 				}
@@ -160,13 +169,8 @@ public class SiriusContentAssistTestSupport {
 			JsonObject s = json.getAsJsonObject();
 			s.entrySet().stream().forEach(it -> {
 				if (it.getKey().startsWith("type")) {
-					if (it.getKey().endsWith("Boolean")) {
-						BooleanTypeBuilder builder = context.deserialize(s.getAsJsonObject(it.getKey()),
-								BooleanTypeBuilder.class);
-						BooleanType newType = builder.build();
-						dataTypes.put(newType.getName(), newType);
-						ModelBuilder.use(model).withElements(newType).build();
-					}
+					Primitive newType = createType(context, s, it.getKey());
+					ModelBuilder.use(model).withElements(newType).build();
 				} else if (it.getKey().startsWith("package")) {
 					PackageBuilder builder = context.deserialize(s.getAsJsonObject(it.getKey()), PackageBuilder.class);
 					builder.withName(it.getKey().replaceAll("package ", ""));
@@ -177,6 +181,17 @@ public class SiriusContentAssistTestSupport {
 		}
 
 	};
+	
+	private Primitive createType(JsonDeserializationContext context, JsonObject s, String typeDeclaration) {
+		if (typeDeclaration.endsWith("Boolean")) {
+			BooleanTypeBuilder builder = context.deserialize(s.getAsJsonObject(typeDeclaration),
+					BooleanTypeBuilder.class);
+			Primitive newType = builder.build();
+			dataTypes.put(newType.getName(), newType);
+			return newType;
+		}
+		return null;
+	}
 
 	JsonDeserializer<BooleanTypeBuilder> booleanTypeDeserializer = new JsonDeserializer<BooleanTypeBuilder>() {
 
@@ -194,7 +209,10 @@ public class SiriusContentAssistTestSupport {
 				throws JsonParseException {
 			hu.blackbelt.judo.meta.esm.namespace.Package newPackage = PackageBuilder.create().build();
 			((JsonObject) json).entrySet().stream().forEach(it -> {
-				if (it.getKey().startsWith("package")) {
+				if (it.getKey().startsWith("type")) {
+					Primitive newType = createType(context, (JsonObject)json, it.getKey());
+					PackageBuilder.use(newPackage).withElements(newType).build();
+				} else if (it.getKey().startsWith("package")) {
 					PackageBuilder packageBuilder = context
 							.deserialize(((JsonObject) json).getAsJsonObject(it.getKey()), PackageBuilder.class);
 					packageBuilder.withName(it.getKey().replaceAll("package ", ""));
@@ -223,8 +241,7 @@ public class SiriusContentAssistTestSupport {
 					memberBuilder.withName(it.getKey().replaceAll("member ", ""));
 					EntityTypeBuilder.use(newEntity).withAttributes(memberBuilder.build()).build();
 				} else if (it.getKey().startsWith("operation")) {
-					OperationBuilder operationBuilder = 
-							context.deserialize(((JsonObject)json).getAsJsonObject(it.getKey()),  OperationBuilder.class);
+					OperationBuilder operationBuilder = context.deserialize(((JsonObject) json).getAsJsonObject(it.getKey()), OperationBuilder.class);
 					operationBuilder.withName(it.getKey().replaceAll("operation ", ""));
 					EntityTypeBuilder.use(newEntity).withOperations(operationBuilder.build()).build();
 				}

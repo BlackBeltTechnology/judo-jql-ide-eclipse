@@ -18,7 +18,7 @@ public class FunctionProposalCollector {
 
 	private static Map<Class<? extends Expression>, List<FunctionProposal>> map = new HashMap<>();
 
-	private static final String FORMAT = "<b>%s</b> : %s<br><br>%s";
+	private static final String FORMAT = "<b>%s</b> : %s</i><br><br>%s";
 
 	public static enum FunctionProposal {
 		LENGTH("length()", "length()", StringExpression.class, "Returns the length of the string in characters",

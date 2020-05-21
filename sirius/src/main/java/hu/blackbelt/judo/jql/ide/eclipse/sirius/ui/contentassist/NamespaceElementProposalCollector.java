@@ -37,12 +37,12 @@ public class NamespaceElementProposalCollector {
 		priorityOffsets.put(Primitive.class, 5);
 	}
 
-	public List<Proposal> getProposals(ExpressionProposalProviderContext context, QualifiedName qName) {
+	public List<Proposal> getProposals(ExpressionProposalProviderContext context, QualifiedName existingQName) {
 		List<Proposal> result = new ArrayList<>();
 		List<String> namespaceElements = new ArrayList<>();
 		String namespaceString = "";
-		if (qName != null && !qName.getNamespaceElements().isEmpty()) {
-			namespaceElements.addAll(qName.getNamespaceElements());
+		if (existingQName != null && !existingQName.getNamespaceElements().isEmpty()) {
+			namespaceElements.addAll(existingQName.getNamespaceElements());
 			namespaceString = String.join("::", namespaceElements) + "::";
 		}
 		Optional<Namespace> namespaceOptional = Optional.empty();

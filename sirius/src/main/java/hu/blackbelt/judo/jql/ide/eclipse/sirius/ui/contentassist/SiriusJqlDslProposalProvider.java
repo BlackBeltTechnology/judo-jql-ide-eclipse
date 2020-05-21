@@ -1,30 +1,27 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
+import static hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.acceptProposals;
+
 import java.util.Arrays;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.jface.text.IRegion;
-import org.eclipse.jface.text.ITextViewer;
-import org.eclipse.jface.text.contentassist.ICompletionProposal;
 import org.eclipse.jface.viewers.StyledString;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.xtext.Assignment;
 import org.eclipse.xtext.Keyword;
 import org.eclipse.xtext.RuleCall;
+import org.eclipse.xtext.ui.IImageHelper;
 import org.eclipse.xtext.ui.PluginImageHelper;
 import org.eclipse.xtext.ui.editor.contentassist.ConfigurableCompletionProposal;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
 import org.eclipse.xtext.ui.editor.contentassist.ICompletionProposalAcceptor;
-import org.eclipse.xtext.ui.editor.hover.IEObjectHover;
 
 import com.google.inject.Inject;
 
-import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.Proposal;
-import hu.blackbelt.judo.meta.jql.jqldsl.FunctionParameter;
-import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvider;
 
-public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider {
+public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider implements SiriusJqlDslCompletionProposalFactory {
 
 	private ExpressionProposalProviderContext context;
 	private static final String IMAGE_LOCATION = "platform:/plugin/hu.blackbelt.judo.meta.esm.designer/%s";
@@ -42,26 +39,26 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	public void complete_FeatureName(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
 		FeatureNameProposalProvider provider = new FeatureNameProposalProvider(model, getContext(context));
-		acceptProposals(provider, context, acceptor);
+		acceptProposals(this, provider, context, acceptor);
 	}
 
 	@Override
 	public void complete_QualifiedNameElement(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(new QualifiedNameElementProposalProvider(model, getContext(context)), context, acceptor);
+		acceptProposals(this, new QualifiedNameElementProposalProvider(model, getContext(context)), context, acceptor);
 	}
 
 	@Override
 	public void completeFunction_Name(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(new FunctionNameProposalProvider(model, getContext(context)), context, acceptor);
+		acceptProposals(this, new FunctionNameProposalProvider(model, getContext(context)), context, acceptor);
 	}
 	
 	@Override
 	public void completeFunction_LambdaArgument(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
 
-		acceptProposals(new AbstractProposalProvider<ExpressionProposalProviderContext>(model, getContext(context)) {
+		acceptProposals(this, new AbstractProposalProvider<ExpressionProposalProviderContext>(model, getContext(context)) {
 			@Override
 			public List<Proposal> getProposals() {
 				Proposal proposal = new Proposal.Builder()
@@ -76,37 +73,24 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	@Override
 	public void completeFunctionParameter_Expression(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(new FunctionParameterExpressionProposalProvider(model, getContext(context)), context, acceptor);
+		acceptProposals(this, new FunctionParameterExpressionProposalProvider(model, getContext(context)), context, acceptor);
 	}
 
-	private void acceptProposals(AbstractProposalProvider<ExpressionProposalProviderContext> provider,
-			ContentAssistContext context, ICompletionProposalAcceptor acceptor) {
-		ContentAssistContext newContext = context;
-		for (Proposal proposal : provider.getProposals()) {
-			if (proposal.getPrefixMatcher() != null) {
-				newContext = context.copy().setMatcher(proposal.getPrefixMatcher()).toContext();
-			}
-			ConfigurableCompletionProposal completionProposal = (ConfigurableCompletionProposal) createCompletionProposal(
-					proposal.getText(), new StyledString(proposal.getDisplayText()),
-					proposal.getImage() != null
-							? imageHelper.getImage(String.format(IMAGE_LOCATION, proposal.getImage()))
-							: null,
-					proposal.getPriority(), proposal.getPrefix() != null ? proposal.getPrefix() + newContext.getPrefix()
-							: newContext.getPrefix(),
-					newContext);
-			if (completionProposal != null) {
-				if (proposal.getAdditionalInfo() != null) {
-					completionProposal.setAdditionalProposalInfo(proposal.getAdditionalInfo());
-				}
-				completionProposal.setCursorPosition(proposal.getCursorPosition());
-				acceptor.accept(completionProposal);
-			}
-		}
+	
+	/** Expanding visibility to improve code reuse */ 
+	@Override
+	public ConfigurableCompletionProposal createCompletionProposal(String proposal, StyledString displayString, Image image, int priority, String prefix, ContentAssistContext context) {
+		return (ConfigurableCompletionProposal) super.createCompletionProposal(proposal, displayString, image, priority, prefix, context);
 	}
-
+	
 	@Override
 	public void completeKeyword(Keyword keyword, ContentAssistContext contentAssistContext,
 			ICompletionProposalAcceptor acceptor) {
+	}
+
+	@Override
+	public IImageHelper getImageHelper() {
+		return imageHelper;
 	}
 
 }
