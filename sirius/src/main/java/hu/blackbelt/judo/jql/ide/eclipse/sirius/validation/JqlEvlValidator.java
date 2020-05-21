@@ -1,5 +1,6 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.validation;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 import org.eclipse.emf.common.util.URI;
@@ -13,6 +14,7 @@ import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilder;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingError;
 import hu.blackbelt.judo.meta.expression.support.ExpressionModelResourceSupport;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
 import hu.blackbelt.judo.meta.jql.runtime.JqlParseException;
@@ -36,8 +38,12 @@ public class JqlEvlValidator {
 				String getterExpression = dataMember.getGetterExpression();
 				try {
 					JqlExpression jqlExpression = jqlParser.parseString(getterExpression);
-					jqlExpressionBuildingValidator.collectExpressionBuildingErrors(jqlExpression,
-							ResourceHelper.getCurrentEntity(dataMember, false), dataMember);
+					List<JqlExpressionBuildingError> buildingErrors = jqlExpressionBuildingValidator
+							.collectExpressionBuildingErrors(jqlExpression, ResourceHelper.getSelfType(dataMember),
+									dataMember, true);
+					if (!buildingErrors.isEmpty()) {
+						errors = buildingErrors.toString();
+					}
 				} catch (JqlParseException e) {
 					errors = e
 							.getErrors().stream().map(diagnostic -> String.format("%s at %s:%s",

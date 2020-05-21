@@ -11,6 +11,17 @@
       </descriptor>
    </extension>
 
+   <extension
+         point="org.eclipse.ui.editors">
+      <editor class="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditor"
+      contributorClass="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditorActionBarContributor"
+            default="false"
+            extensions="model"
+            id="hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditor"
+            name="Model Tree">
+      </editor>
+   </extension>
+
 	<extension
          point="org.eclipse.epsilon.common.dt.tool">
          <tool

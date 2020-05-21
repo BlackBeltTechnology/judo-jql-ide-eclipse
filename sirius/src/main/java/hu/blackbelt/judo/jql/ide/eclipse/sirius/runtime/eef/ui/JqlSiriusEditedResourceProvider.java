@@ -22,6 +22,7 @@ import com.google.inject.Injector;
 import com.google.inject.Provider;
 import com.google.inject.name.Named;
 
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 
 public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider {
@@ -45,14 +46,14 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 	
 	@Override
 	public XtextResource createResource() {
-		XtextResourceSet resourceSet = this.resourceSetProvider.get();
+		XtextResourceSet resourceSet = resourceSetProvider.get();
 		resourceSet.setClasspathURIContext(getClass());
 		EObject model = self;
 		while (!(model.eContainer() == null || model instanceof Model)) {
 			model = model.eContainer();
 		}		
 		Resource modelCopyResource = createModelCopyResource(model);
-		Resource selfPathResource = createSelfPathResource(model);
+		Resource selfPathResource = ResourceHelper.createCurrentElementPathResource(model, self, resourceFactory);
 		XtextResource xtextResource = createXtextResource();
 		addResources(resourceSet, modelCopyResource, selfPathResource, xtextResource);		
 		
@@ -72,16 +73,6 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 		XtextResource xtextResource = (XtextResource) this.resourceFactory
 				.createResource(URI.createURI("jql_synthetic." + this.fileExtension));
 		return xtextResource;
-	}
-
-	private Resource createSelfPathResource(EObject model) {
-		String fragmentPath = EcoreUtil.getRelativeURIFragmentPath(model, self);
-		SimpleAnyType wrapper = XMLTypeFactory.eINSTANCE.createSimpleAnyType();
-		wrapper.setInstanceType(EcorePackage.eINSTANCE.getEString());
-		wrapper.setValue(fragmentPath);
-		Resource selfPathResource = this.resourceFactory.createResource(URI.createURI("self_path_synthetic"));
-		selfPathResource.getContents().add(wrapper);
-		return selfPathResource;
 	}
 
 	private void addResources(XtextResourceSet resourceSet, Resource modelResource, Resource selfPathResource,

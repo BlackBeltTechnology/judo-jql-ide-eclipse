@@ -37,14 +37,14 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	private EEFCustomWidgetDescription description;
 	private JqlSiriusController controller;
 	private JqlSiriusWidget widget;
-	private EObject self;
+	private EObject currentProperty;
 	private Consumer<Object> newValueConsumer;
 	private IXtextModelListener modelListener;
 
 	public JqlSiriusEefLifecycleManager(EEFCustomWidgetDescription controlDescription, IVariableManager variableManager,
 			IInterpreter interpreter, EditingContextAdapter editingContextAdapter) {
 		super(variableManager, interpreter, editingContextAdapter);
-		this.self = (EObject) variableManager.getVariables().get("self");
+		this.currentProperty = (EObject) variableManager.getVariables().get("self");
 		this.description = controlDescription;
 		this.injector = new JqlSiriusLanguageInjector().getInjector();
 	}
@@ -61,7 +61,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	@Override
 	protected void createMainControl(Composite parent, IEEFFormContainer formContainer) {
-		widget = new JqlSiriusWidget(self, parent, injector);
+		widget = new JqlSiriusWidget(currentProperty, parent, injector);
 		controller = new JqlSiriusController(description, variableManager, interpreter, editingContextAdapter);
 	}
 
