@@ -1,0 +1,63 @@
+package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
+
+import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.namespace.Namespace;
+import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
+import hu.blackbelt.judo.meta.esm.namespace.Package;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
+import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.expression.TypeName;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
+import hu.blackbelt.judo.meta.expression.variable.Variable;
+import hu.blackbelt.judo.meta.jql.jqldsl.BinaryOperation;
+import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
+import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
+import hu.blackbelt.judo.meta.jql.jqldsl.NavigationExpression;
+import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
+
+public class QualifiedNameElementProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
+
+	public QualifiedNameElementProposalProvider(EObject model, ExpressionProposalProviderContext context) {
+		super(model, context);
+
+	}
+
+	@Override
+	public List<Proposal> getProposals() {
+		List<Proposal> result = new ArrayList<>();
+		JqlExpressionBuildingContext variableResolver = new JqlExpressionBuildingContext();
+		context.addLambdaVariablesToScope(xtextModel, variableResolver);
+		for (Variable variable : variableResolver.getVariables()) {
+			String text = variable.getName();
+			result.add(new Proposal.Builder().withText(text).withPriority(Proposal.MAX_PRIORITY).build());
+		}
+		if (xtextModel instanceof QualifiedName) {
+			// we are completing a qualified name segment
+			QualifiedName qName = (QualifiedName) xtextModel;
+			result.addAll(new NamespaceElementProposalCollector(Arrays.asList(EntityType.class)).getProposals(context, qName));
+		} else {
+			// we are at the beginning
+			result.addAll(startQualifiedName());
+		}
+		return result;
+	}
+
+	private List<Proposal> startQualifiedName() {
+		List<Proposal> topLevelElements = new ArrayList<>();
+		topLevelElements.add(new Proposal.Builder().withText("self").withPriority(1000).build());
+		topLevelElements.addAll(new NamespaceElementProposalCollector(Arrays.asList(EntityType.class, Package.class)).getProposals(context, null));
+		topLevelElements.add(new Proposal.Builder().withText(context.getEsmModel().getName()).withPriority(0).build());
+		return topLevelElements;
+	}
+
+}
