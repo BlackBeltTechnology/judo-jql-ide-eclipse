@@ -25,7 +25,7 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.ui.workbench,
  hu.blackbelt.judo.meta.jql.model,
  hu.blackbelt.epsilon.runtime.execution,
- org.eclipse.epsilon.common
+ org.eclipse.epsilon.common,
  org.eclipse.gmf.runtime.diagram.ui.resources.editor,
  org.eclipse.sirius.diagram.ui,
  org.eclipse.gmf.runtime.diagram.ui,
