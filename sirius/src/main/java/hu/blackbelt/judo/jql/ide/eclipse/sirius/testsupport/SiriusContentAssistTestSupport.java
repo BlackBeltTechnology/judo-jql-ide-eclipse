@@ -40,13 +40,17 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.PackageBuilder;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.operation.Parameter;
 import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder;
+import hu.blackbelt.judo.meta.esm.operation.util.builder.ParameterBuilder;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.Primitive;
 import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 
 public class SiriusContentAssistTestSupport {
 
@@ -183,14 +187,19 @@ public class SiriusContentAssistTestSupport {
 	};
 	
 	private Primitive createType(JsonDeserializationContext context, JsonObject s, String typeDeclaration) {
+		Primitive newType = null;
 		if (typeDeclaration.endsWith("Boolean")) {
 			BooleanTypeBuilder builder = context.deserialize(s.getAsJsonObject(typeDeclaration),
 					BooleanTypeBuilder.class);
-			Primitive newType = builder.build();
-			dataTypes.put(newType.getName(), newType);
-			return newType;
+			newType = builder.build();
 		}
-		return null;
+		if (typeDeclaration.endsWith("String")) {
+			StringTypeBuilder builder = context.deserialize(s.getAsJsonObject(typeDeclaration),
+					StringTypeBuilder.class);
+			newType = builder.build();
+		}		
+		dataTypes.put(newType.getName(), newType);
+		return newType;
 	}
 
 	JsonDeserializer<BooleanTypeBuilder> booleanTypeDeserializer = new JsonDeserializer<BooleanTypeBuilder>() {
@@ -221,7 +230,10 @@ public class SiriusContentAssistTestSupport {
 					EntityTypeBuilder entityBuilder = context
 							.deserialize(((JsonObject) json).getAsJsonObject(it.getKey()), EntityTypeBuilder.class);
 					entityBuilder.withName(it.getKey().replaceAll("entity ", ""));
-					PackageBuilder.use(newPackage).withElements(entityBuilder.build()).build();
+					EntityType entityType = entityBuilder.build();
+					PackageBuilder.use(newPackage).withElements(entityType).build();
+					entityTypes.put(entityType.getName(), entityType);
+					
 				}
 			});
 			return PackageBuilder.use(newPackage);
@@ -263,10 +275,17 @@ public class SiriusContentAssistTestSupport {
 				throws JsonParseException {
 			Operation newOperation = OperationBuilder.create().build();
 			JsonObject jsonObject = (JsonObject) json;
+			JsonElement jsonElement = jsonObject.get("type");
+			if (jsonElement != null) {
+				String typeName = jsonElement.getAsString();
+				Parameter outputParameter = ParameterBuilder.create().withLower(0).withUpper(1).withName("output").withTarget(entityTypes.get(typeName)).build();
+				newOperation = OperationBuilder.use(newOperation).withOutput(outputParameter).build();
+			}
 			return OperationBuilder.use(newOperation).withBound(true).withBody(jsonObject.get("body").getAsString());
 		}
 	};
 
-	Map<String, Primitive> dataTypes = new HashMap<String, Primitive>();
+	private Map<String, Primitive> dataTypes = new HashMap<String, Primitive>();
+	private Map<String, EntityType> entityTypes = new HashMap<String, EntityType>();
 
 }

@@ -92,13 +92,13 @@ class JqlContentAssistTest extends AbstractContentAssistTest {
     @Test def void namespace() {
         newBuilder.assertProposal("self")
         newBuilder.assertProposal("demo")
-        newBuilder.append("de").assertText("demo")
+        newBuilder.append("de").assertProposal("demo")
         newBuilder.append("demo::").assertProposal("package1")
         newBuilder.append("demo::package1::").assertProposal("package1_a")
     }
 
     @Test def void attribute() {
-        newBuilder.append("demo::package1::package1_a::E1.").assertText("boolean1")
+        newBuilder.append("demo::package1::package1_a::E1!any().").assertText("boolean1")
     }
 
     override getResourceFor(InputStream stream) {

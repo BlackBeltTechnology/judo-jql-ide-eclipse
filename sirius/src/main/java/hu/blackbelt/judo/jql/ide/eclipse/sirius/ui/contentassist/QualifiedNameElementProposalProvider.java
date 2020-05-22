@@ -44,11 +44,12 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 		if (xtextModel instanceof QualifiedName) {
 			// we are completing a qualified name segment
 			QualifiedName qName = (QualifiedName) xtextModel;
-			result.addAll(new NamespaceElementProposalCollector(Arrays.asList(EntityType.class)).getProposals(context, qName));
+			result.addAll(new NamespaceElementProposalCollector(Arrays.asList(Package.class, EntityType.class)).getProposals(context, qName));
 		} else {
 			// we are at the beginning
 			result.addAll(startQualifiedName());
 		}
+		context.popLambdaVariablesFromScope(variableResolver);
 		return result;
 	}
 
