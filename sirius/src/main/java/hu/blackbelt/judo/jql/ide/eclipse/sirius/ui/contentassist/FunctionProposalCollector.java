@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,12 +14,18 @@ import hu.blackbelt.judo.meta.expression.NumericExpression;
 import hu.blackbelt.judo.meta.expression.ObjectExpression;
 import hu.blackbelt.judo.meta.expression.OrderedCollectionExpression;
 import hu.blackbelt.judo.meta.expression.StringExpression;
+import hu.blackbelt.judo.meta.expression.builder.jql.ExpressionBuildingVariableResolver;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
+import hu.blackbelt.judo.meta.jql.jqldsl.FunctionCall;
+import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
 
 public class FunctionProposalCollector {
 
 	private static Map<Class<? extends Expression>, List<FunctionProposal>> map = new HashMap<>();
 
 	private static final String FORMAT = "<b>%s</b> : %s</i><br><br>%s";
+
+	private ExpressionBuildingVariableResolver variableResolver;
 
 	public static enum FunctionProposal {
 		LENGTH("length()", "length()", StringExpression.class, "Returns the length of the string in characters",
@@ -103,6 +110,10 @@ public class FunctionProposalCollector {
 				"Numeric")
 
 		;
+		
+		public static List<FunctionProposal> getLambdaEnabledProposals() {
+			return Arrays.asList(JOIN, SORT, FILTER, MIN, MAX, AVG, SUM);
+		}
 
 		private String completion;
 		private String display;
@@ -141,15 +152,23 @@ public class FunctionProposalCollector {
 	}
 
 	public FunctionProposalCollector() {
-
+		this.variableResolver = new JqlExpressionBuildingContext();
+	}
+	
+	public FunctionProposalCollector(ExpressionBuildingVariableResolver variableResolver) {
+		this.variableResolver = variableResolver; 
 	}
 
-	public List<Proposal> getProposals(ExpressionProposalProviderContext proposalProvider, Expression expression) {
+	public List<Proposal> getProposals(ExpressionProposalProviderContext context, FunctionCall functionCall) {
 		List<Proposal> proposals = new ArrayList<>();
-		for (FunctionProposal function : FunctionProposal.getFunctionsForExpression(expression)) {
+		context.addLambdaVariablesToScope(functionCall, variableResolver);
+		FunctionedExpression copy = AbstractProposalProviderContext.deleteFromParentCopy(FunctionedExpression.class, functionCall);
+		Expression operandExpression = context.createExpression(copy, variableResolver);
+		for (FunctionProposal function : FunctionProposal.getFunctionsForExpression(operandExpression)) {
 			proposals.add(new Proposal.Builder().withText(function.getCompletion())
 					.withDisplayText(function.getDisplay()).withAdditionalInfo(function.getHtmlDescription()).build());
 		}
+		context.popLambdaVariablesFromScope(variableResolver);
 		return proposals;
 	}
 

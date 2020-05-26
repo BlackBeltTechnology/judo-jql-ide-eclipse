@@ -1,25 +1,16 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
-import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
-import hu.blackbelt.judo.meta.expression.CollectionExpression;
 import hu.blackbelt.judo.meta.expression.Expression;
-import hu.blackbelt.judo.meta.expression.ObjectExpression;
-import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
-import hu.blackbelt.judo.meta.expression.constant.Instance;
-import hu.blackbelt.judo.meta.expression.constant.util.builder.InstanceBuilder;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionCall;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
-import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 import hu.blackbelt.judo.meta.jql.jqldsl.NavigationExpression;
 
 public class FeatureNameProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
@@ -52,6 +43,7 @@ public class FeatureNameProposalProvider extends AbstractProposalProvider<Expres
 					.createExpression((JqlExpression) EcoreUtil.getRootContainer(functionCallCopy), variableResolver);
 			result.addAll(new FeatureProposalCollector().getProposals(context, expression));
 		}
+		context.popLambdaVariablesFromScope(variableResolver);
 
 		return result;
 

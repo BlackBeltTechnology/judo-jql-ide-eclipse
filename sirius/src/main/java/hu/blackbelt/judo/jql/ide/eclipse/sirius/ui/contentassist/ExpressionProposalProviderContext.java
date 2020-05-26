@@ -2,7 +2,10 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
+import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtext.ui.editor.contentassist.ContentAssistContext;
@@ -15,9 +18,9 @@ import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.ExpressionBuildingVariableResolver;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
-import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
 import hu.blackbelt.judo.meta.expression.constant.Instance;
 import hu.blackbelt.judo.meta.expression.constant.util.builder.InstanceBuilder;
+import hu.blackbelt.judo.meta.expression.variable.Variable;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionCall;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
@@ -26,6 +29,8 @@ import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 public class ExpressionProposalProviderContext extends AbstractProposalProviderContext {
 
 	protected ExpressionBuilderProvider expressionBuilderProvider;
+
+	private Deque<List<Variable>> addedVariableListQueue = new ArrayDeque<>();
 
 	public ExpressionProposalProviderContext(ContentAssistContext contentAssistContext) {
 		this(contentAssistContext, ExpressionBuilderProvider.class);
@@ -58,10 +63,11 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 			ExpressionBuildingVariableResolver variableResolver) {
 		return expressionBuilderProvider.createExpression(getCurrentEntity(), jqlExpression, variableResolver);
 	}
-	
-	public void addLambdaVariablesToScope(EObject leaf, JqlExpressionBuildingContext variableResolver) {
+
+	public void addLambdaVariablesToScope(EObject leaf, ExpressionBuildingVariableResolver variableResolver) {
 		EObject elem = leaf;
 		Deque<JqlFunction> functions = new ArrayDeque<>();
+		List<Variable> addedVariables = new ArrayList<>();
 		while (elem != null && elem.eContainer() != null) {
 			if (elem.eContainer() instanceof JqlFunction) {
 				JqlFunction function = (JqlFunction) elem.eContainer();
@@ -72,18 +78,34 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 			elem = elem.eContainer();
 		}
 		for (JqlFunction function : functions) {
-			FunctionCall functionCall = (FunctionCall) function.eContainer();
-			FunctionedExpression copy = AbstractProposalProviderContext.deleteFromParentCopy(FunctionedExpression.class, functionCall);
-			// operandExpression must be a CollectionExpression			
-			CollectionExpression operandExpression = (CollectionExpression) createExpression(copy, variableResolver);
-			Object objectType = operandExpression.getObjectType(getExpressionModelAdapter());
 			String variableName = function.getLambdaArgument();
-			TypeName typeName = getExpressionModelAdapter().getTypeName((NamespaceElement) objectType).get();
-			Instance instance = InstanceBuilder.create().withElementName(typeName).withName(variableName).build();
-			variableResolver.pushVariable(instance);			
+			if (!variableResolver.resolveVariable(variableName).isPresent()) {
+				FunctionCall functionCall = (FunctionCall) function.eContainer();
+				FunctionedExpression copy = AbstractProposalProviderContext.deleteFromParentCopy(FunctionedExpression.class, functionCall);
+				// operandExpression must be a CollectionExpression
+				CollectionExpression operandExpression = (CollectionExpression) createExpression(copy, variableResolver);
+				Object objectType = operandExpression.getObjectType(getExpressionModelAdapter());
+				TypeName typeName = getExpressionModelAdapter().getTypeName((NamespaceElement) objectType).get();
+				Instance instance = InstanceBuilder.create().withElementName(typeName).withName(variableName).build();
+				variableResolver.pushVariable(instance);
+				addedVariables.add(instance);
+			}
 		}
+		addedVariableListQueue.push(addedVariables);
 	}
 
+	public List<Variable> popLambdaVariablesFromScope(ExpressionBuildingVariableResolver variableResolver) {
+		List<Variable> poppedList;
+		if (!addedVariableListQueue.isEmpty()) {
+			poppedList = addedVariableListQueue.pop();
+			for (Variable variable : poppedList) {
+				variableResolver.removeVariable(variable);
+			}
+		} else {
+			poppedList = Collections.emptyList();
+		}
+		return poppedList;
+	}
 
 	@Override
 	public EsmModelAdapter getExpressionModelAdapter() {

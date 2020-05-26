@@ -2,9 +2,6 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
 import static hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.acceptProposals;
 
-import java.util.Arrays;
-import java.util.List;
-
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.swt.graphics.Image;
@@ -24,7 +21,7 @@ import hu.blackbelt.judo.meta.jql.ui.contentassist.AbstractJqlDslProposalProvide
 public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider implements SiriusJqlDslCompletionProposalFactory {
 
 	private ExpressionProposalProviderContext context;
-	private static final String IMAGE_LOCATION = "platform:/plugin/hu.blackbelt.judo.meta.esm.designer/%s";
+
 	@Inject
 	PluginImageHelper imageHelper;
 
@@ -57,17 +54,7 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	@Override
 	public void completeFunction_LambdaArgument(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-
-		acceptProposals(this, new AbstractProposalProvider<ExpressionProposalProviderContext>(model, getContext(context)) {
-			@Override
-			public List<Proposal> getProposals() {
-				Proposal proposal = new Proposal.Builder()
-						.withText(context.getContentAssistContext().getPrefix().length() == 0 ? "element" : context.getContentAssistContext().getPrefix())
-						.withPriority(Proposal.MAX_PRIORITY)
-						.build();
-				return Arrays.asList(proposal);
-			}
-		}, context, acceptor);
+		acceptProposals(this, new FunctionLambdaArgumentProposalProvider(model, getContext(context)), context, acceptor);
 	}
 	
 	@Override
