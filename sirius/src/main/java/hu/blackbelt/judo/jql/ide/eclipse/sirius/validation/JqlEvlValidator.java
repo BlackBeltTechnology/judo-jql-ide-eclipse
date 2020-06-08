@@ -39,7 +39,8 @@ public class JqlEvlValidator {
 				try {
 					JqlExpression jqlExpression = jqlParser.parseString(getterExpression);
 					List<JqlExpressionBuildingError> buildingErrors = jqlExpressionBuildingValidator
-							.collectExpressionBuildingErrors(jqlExpression, ResourceHelper.getSelfType(dataMember),
+							.collectExpressionBuildingErrors(jqlExpression, 
+									ResourceHelper.getMappedEntityType(ResourceHelper.getCurrentTransferObject(dataMember)),
 									dataMember, true);
 					if (!buildingErrors.isEmpty()) {
 						errors = buildingErrors.toString();

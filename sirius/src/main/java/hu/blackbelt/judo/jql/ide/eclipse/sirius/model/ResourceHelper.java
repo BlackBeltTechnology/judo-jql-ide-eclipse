@@ -22,39 +22,37 @@ public class ResourceHelper {
 		String path = (String) wrapper.eGet(wrapper.eClass().getEStructuralFeature("value"));
 		return EcoreUtil.getEObject(modelRoot, path);
 	}
-	
+
 	public static EObject getModel(ResourceSet resourceSet) {
 		Resource modelResource = resourceSet.getResource(URI.createURI("model_synthetic"), false);
 		return modelResource.getEObject("/");
 	}
-	
-	public static EntityType getSyntheticSelfType(ResourceSet resourceSet) {
-		return getMappedEntityType(getCurrentProperty(resourceSet).eContainer());
-	}
-	
-	public static EntityType getSelfType(EObject currentProperty) {
-		return getMappedEntityType(currentProperty.eContainer());
+
+	public static TransferObjectType getCurrentTransferObject(EObject currentProperty) {
+		EObject eContainer = currentProperty.eContainer();
+		if (eContainer instanceof TransferObjectType) {
+			return (TransferObjectType) eContainer;
+		} else {
+			return null;
+		}
 	}
 
-	private static EntityType getMappedEntityType(EObject self) {
-		EntityType currentEntity = null;
-		if (self instanceof TransferObjectType ) {
-			currentEntity = getCurrentEntity((TransferObjectType)self);
-		}
-		return currentEntity;
+	public static TransferObjectType getSyntheticCurrentTransferObject(ResourceSet resourceSet) {
+		return getCurrentTransferObject(getCurrentProperty(resourceSet));
 	}
-	
-	public static EntityType getCurrentEntity(TransferObjectType currentTo) {
+
+	public static EntityType getMappedEntityType(TransferObjectType currentTo) {
 		if (currentTo.getMapping() != null && currentTo.getMapping().getTarget() != null
-					&& currentTo.getMapping().getTarget() instanceof EntityType) {
-				return (EntityType) currentTo.getMapping().getTarget();
-			} else if (currentTo instanceof EntityType) {
-				return (EntityType)currentTo;
-			}
+				&& currentTo.getMapping().getTarget() instanceof EntityType) {
+			return (EntityType) currentTo.getMapping().getTarget();
+		} else if (currentTo instanceof EntityType) {
+			return (EntityType) currentTo;
+		}
 		return null;
 	}
-	
-	public static Resource createCurrentElementPathResource(EObject model, EObject currentElementInModel, IResourceFactory resourceFactory) {
+
+	public static Resource createCurrentElementPathResource(EObject model, EObject currentElementInModel,
+			IResourceFactory resourceFactory) {
 		String fragmentPath = EcoreUtil.getRelativeURIFragmentPath(model, currentElementInModel);
 		SimpleAnyType wrapper = XMLTypeFactory.eINSTANCE.createSimpleAnyType();
 		wrapper.setInstanceType(EcorePackage.eINSTANCE.getEString());

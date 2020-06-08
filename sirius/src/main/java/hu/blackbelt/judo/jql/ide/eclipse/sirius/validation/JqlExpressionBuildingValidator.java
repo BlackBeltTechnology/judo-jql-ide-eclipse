@@ -27,7 +27,7 @@ public class JqlExpressionBuildingValidator {
 			EObject currentProperty, boolean resolveDerived) {
 		List<JqlExpressionBuildingError> errors = new ArrayList<>();
 		try {
-			ExpressionBuilderProvider builderProvider = new ExpressionBuilderProvider(currentEntity, resolveDerived);
+			ExpressionBuilderProvider builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);
 			Expression expression = builderProvider.createExpression(currentEntity, jqlExpression);
 			if (currentProperty instanceof PrimitiveTypedElement) {
 				Primitive dataType = ((PrimitiveTypedElement) currentProperty).getDataType();

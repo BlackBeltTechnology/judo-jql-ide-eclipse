@@ -55,7 +55,9 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 
 	private List<Proposal> startQualifiedName() {
 		List<Proposal> topLevelElements = new ArrayList<>();
-		topLevelElements.add(new Proposal.Builder().withText("self").withPriority(1000).build());
+		if (context.getCurrentSelf() != null) {
+			topLevelElements.add(new Proposal.Builder().withText("self").withPriority(1000).build());
+		}
 		topLevelElements.addAll(new NamespaceElementProposalCollector(Arrays.asList(EntityType.class, Package.class)).getProposals(context, null));
 		topLevelElements.add(new Proposal.Builder().withText(context.getEsmModel().getName()).withPriority(0).build());
 		return topLevelElements;

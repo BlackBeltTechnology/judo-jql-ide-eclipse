@@ -41,7 +41,7 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 		super(contentAssistContext);
 		try {
 			expressionBuilderProvider = expressionBuilderProviderClass.getConstructor(EObject.class, Boolean.TYPE)
-					.newInstance(getCurrentEntity(), false);
+					.newInstance(getCurrentTransferObjectType(), false);
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException
 				| NoSuchMethodException | SecurityException e) {
 			throw new RuntimeException(e);
@@ -50,7 +50,7 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 
 	protected Expression createExpression(JqlExpression jqlExpression) {
 		try {
-			return expressionBuilderProvider.createExpression(getCurrentEntity(), jqlExpression);
+			return expressionBuilderProvider.createExpression(getCurrentSelf(), jqlExpression);
 		} catch (JqlExpressionBuildException e) {
 			return e.getPartialExpression();
 		} catch (Exception e) {
@@ -61,7 +61,7 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 
 	public Expression createExpression(JqlExpression jqlExpression,
 			ExpressionBuildingVariableResolver variableResolver) {
-		return expressionBuilderProvider.createExpression(getCurrentEntity(), jqlExpression, variableResolver);
+		return expressionBuilderProvider.createExpression(getCurrentSelf(), jqlExpression, variableResolver);
 	}
 
 	public void addLambdaVariablesToScope(EObject leaf, ExpressionBuildingVariableResolver variableResolver) {

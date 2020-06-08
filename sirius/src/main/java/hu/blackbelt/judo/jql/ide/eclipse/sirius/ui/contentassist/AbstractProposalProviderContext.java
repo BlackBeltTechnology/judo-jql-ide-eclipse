@@ -13,6 +13,7 @@ import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.expression.CollectionExpression;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.TypeName;
@@ -28,15 +29,17 @@ import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 public abstract class AbstractProposalProviderContext {
 
 	private final EObject currentProperty;
-	private final EntityType currentEntity;
+	private final TransferObjectType currentTransferObject;
+	private final EntityType currentSelf;
 	private final Model esmModel;
 	private final ContentAssistContext contentAssistContext;
 
 	public AbstractProposalProviderContext(ContentAssistContext contentAssistContext) {
 		this.contentAssistContext = contentAssistContext;
 		currentProperty = findCurrentProperty(contentAssistContext);
-		currentEntity = ResourceHelper.getSelfType(currentProperty);
-		EObject esmModel = currentEntity;
+		currentTransferObject = ResourceHelper.getCurrentTransferObject(currentProperty);
+		currentSelf = ResourceHelper.getMappedEntityType(currentTransferObject);
+		EObject esmModel = currentTransferObject;
 		while (!(esmModel.eContainer() == null || esmModel instanceof Model)) {
 			esmModel = esmModel.eContainer();
 		}
@@ -67,8 +70,12 @@ public abstract class AbstractProposalProviderContext {
 		return currentProperty;
 	}
 
-	public EntityType getCurrentEntity() {
-		return currentEntity;
+	public TransferObjectType getCurrentTransferObjectType() {
+		return currentTransferObject;
+	}
+	
+	public EntityType getCurrentSelf() {
+		return currentSelf;
 	}
 
 	public Model getEsmModel() {

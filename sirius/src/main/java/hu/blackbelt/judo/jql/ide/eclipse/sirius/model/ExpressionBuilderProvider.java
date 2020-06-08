@@ -30,9 +30,9 @@ public class ExpressionBuilderProvider {
 		this(currentEntity, EsmModelAdapter.class, resolveDerived);
 	}
 	
-	public ExpressionBuilderProvider(EObject currentEntity, Class<? extends EsmModelAdapter> modelAdapterClass, boolean resolveDerived) {
+	public ExpressionBuilderProvider(EObject currentTransferObject, Class<? extends EsmModelAdapter> modelAdapterClass, boolean resolveDerived) {
 		if (modelAdapter == null) {
-			ResourceSet esmResourceSet = currentEntity.eResource().getResourceSet();
+			ResourceSet esmResourceSet = currentTransferObject.eResource().getResourceSet();
 			ExpressionModelResourceSupport expressionModelResourceSupport = ExpressionModelResourceSupport
 					.expressionModelResourceSupportBuilder().uri(URI.createURI("urn:sirius.judo-meta-expression"))
 					.build();
@@ -44,7 +44,7 @@ public class ExpressionBuilderProvider {
 			}
 			expressionBuilder = new JqlExpressionBuilder<>(modelAdapter, expressionModelResourceSupport.getResource());
 			expressionBuilder.setResolveDerived(resolveDerived);
-			typeName = modelAdapter.getTypeName((NamespaceElement) currentEntity).get();
+			typeName = modelAdapter.getTypeName((NamespaceElement) currentTransferObject).get();
 		}
 	}
 	
