@@ -9,6 +9,7 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.jdt.core,
  org.eclipse.ui.workbench,
  hu.blackbelt.judo.meta.esm.model,
+ hu.blackbelt.judo.jql.ide.eclipse.sirius, 
  org.eclipse.xtext.common.types.ui,
  org.eclipse.xtext.testing,
  org.eclipse.xtext.ui.testing,
@@ -18,8 +19,5 @@ Require-Bundle: org.eclipse.core.runtime,
  com.google.guava
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Export-Package: hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.test
-Import-Package: org.hamcrest.core,
-  hu.blackbelt.judo.jql.ide.eclipse.sirius,
-  hu.blackbelt.judo.jql.ide.eclipse.sirius.model,
-  hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport
+Import-Package: org.hamcrest.core
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius.test

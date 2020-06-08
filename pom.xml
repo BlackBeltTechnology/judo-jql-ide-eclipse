@@ -148,6 +148,11 @@
 							<ws>gtk</ws>
 							<arch>x86_64</arch>
 						</environment>
+                        <environment>
+                            <os>win32</os>
+                            <ws>win32</ws>
+                            <arch>x86_64</arch>
+                        </environment>
 					</environments>
 				</configuration>
 			</plugin>
@@ -498,7 +503,12 @@
                 <version>${xtext-version}</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>			
+            </dependency>
+             <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.5.2</version>
+            </dependency>
 		</dependencies>
 	</dependencyManagement>
 
@@ -522,13 +532,11 @@
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-api</artifactId>
-			<version>5.3.2</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-engine</artifactId>
-			<version>5.3.2</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
