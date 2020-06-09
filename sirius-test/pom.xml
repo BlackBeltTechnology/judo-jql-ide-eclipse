@@ -39,27 +39,30 @@
 
     <profiles>
         <profile>
-            <id>uiTest</id>
+		    <id>skipUiTest</id>
             <activation>
                 <property>
                     <name>env.CI</name>
-                    <value>!true</value>
+                    <value>true</value>
                 </property>
             </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.eclipse.tycho</groupId>
-                        <artifactId>tycho-surefire-plugin</artifactId>
-                        <configuration>
-                            <failIfNoTests>false</failIfNoTests>
-                            <useUIHarness>false</useUIHarness>
-                            <useUIThread>true</useUIThread>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
+		    <properties>
+			    <maven.test.skip>true</maven.test.skip>
+		    </properties>
+	    </profile>
     </profiles>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>tycho-surefire-plugin</artifactId>
+                <configuration>
+                    <failIfNoTests>false</failIfNoTests>
+                    <useUIHarness>false</useUIHarness>
+                    <useUIThread>true</useUIThread>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>
