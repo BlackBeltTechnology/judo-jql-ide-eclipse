@@ -79,7 +79,7 @@ public class NamespaceElementProposalCollector {
 				}
 				if (include) {
 					int priority;
-					TypeName typeName = context.getExpressionModelAdapter().getTypeName(elementToAdd).get();
+					TypeName typeName = context.getExpressionModelAdapter().buildTypeName(elementToAdd).get();
 					priority = 100 - typeName.getNamespace().split("::").length + priorityOffset * 50;
 					String displayText = elementToAdd.getFQName();
 					String text = elementToAdd.getFQName().replaceAll(namespaceString, "");
