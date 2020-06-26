@@ -44,7 +44,7 @@ public class ExpressionBuilderProvider {
 			}
 			expressionBuilder = new JqlExpressionBuilder<>(modelAdapter, expressionModelResourceSupport.getResource());
 			expressionBuilder.setResolveDerived(resolveDerived);
-			typeName = modelAdapter.getTypeName((NamespaceElement) currentTransferObject).get();
+			typeName = modelAdapter.buildTypeName((NamespaceElement) currentTransferObject).get();
 		}
 	}
 	

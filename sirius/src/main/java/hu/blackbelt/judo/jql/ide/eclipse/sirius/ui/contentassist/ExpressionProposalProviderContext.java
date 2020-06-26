@@ -85,7 +85,7 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 				// operandExpression must be a CollectionExpression
 				CollectionExpression operandExpression = (CollectionExpression) createExpression(copy, variableResolver);
 				Object objectType = operandExpression.getObjectType(getExpressionModelAdapter());
-				TypeName typeName = getExpressionModelAdapter().getTypeName((NamespaceElement) objectType).get();
+				TypeName typeName = getExpressionModelAdapter().buildTypeName((NamespaceElement) objectType).get();
 				Instance instance = InstanceBuilder.create().withElementName(typeName).withName(variableName).build();
 				variableResolver.pushVariable(instance);
 				addedVariables.add(instance);
