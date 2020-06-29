@@ -4,7 +4,17 @@ command-timeout: 60
 ignore-file: .gitignore
 
 build:
-  steps:	
+  steps:
+    # Eclipse using GTK headless application to run tests, but dokcker dont have
+    # a display. So... we creating one :)
+    - install-packages:
+         packages: xvfb gtk+3.0-dev
+    - script:
+      name: Init dummy display
+      code: |-
+         Xvfb :1 -screen 0 1024x768x16 &> xvfb.log  &
+         export DISPLAY=:1.0 
+
     - blackbelttechnology/import-gpg-keys@1.0.4:
       secretkeys: $GPG_SECRET_KEYS 
       ownertrust: $GPG_OWNERTRUST
@@ -79,6 +89,16 @@ build:
 # Based on http://vincent.demeester.fr/posts/2012-07-23-maven-release-gitflow/
 release:
   steps:
+    # Eclipse using GTK headless application to run tests, but dokcker dont have
+    # a display. So... we creating one :)
+    - install-packages:
+         packages: xvfb gtk+3.0-dev
+    - script:
+      name: Init dummy display
+      code: |-
+         Xvfb :1 -screen 0 1024x768x16 &> xvfb.log  &
+         export DISPLAY=:1.0 
+
     - blackbelttechnology/import-gpg-keys@1.0.4:
       secretkeys: $GPG_SECRET_KEYS 
       ownertrust: $GPG_OWNERTRUST
