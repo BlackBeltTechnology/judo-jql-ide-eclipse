@@ -39,20 +39,6 @@
                         <configuration>
                             <file>${project.basedir}/category.xml</file>
                             <replacements>
-                                <!-- EMF Genmodel Generator -->
-                                <!--
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(emf-genmodel-generator\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${emf-genmodel-generator-version}"</value>
-                                </replacement>
-                                -->
-                                <!-- Judo Genmodel Generator -->
-                                <!--
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-genmodel-generator\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-genmodel-generator-version}"</value>
-                                </replacement>
-                                -->
                                 <!-- Epsilon Runtime -->
                                 <replacement>
                                     <token>(repository-reference\ location\=\")(.*?)(epsilon-runtime-eclipse\/)(.*?)(\")</token>
@@ -144,8 +130,8 @@
                                 <update.site.description>Use this URL in Eclipse to install</update.site.description>
                             </symbols>
                             <associateSites>
-                                <site>http://download.eclipse.org/epsilon/updates/</site>
-                                <site>http://download.eclipse.org/modeling/tmf/xtext/updates/composite/releases/</site>
+                                <site>https://download.eclipse.org/epsilon/updates/1.5/</site>
+                                <site>https://download.eclipse.org/modeling/tmf/xtext/updates/composite/releases/</site>
                                 <!--
                                 <site>https://nexus.judo.technology/repository/p2/emf-genmodel-generator/${emf-genmodel-generator-version}</site>
                                 <site>https://nexus.judo.technology/repository/p2/judo-genmodel-generator/${judo-genmodel-generator-version}</site>
