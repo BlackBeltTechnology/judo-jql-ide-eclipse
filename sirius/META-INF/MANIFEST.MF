@@ -31,12 +31,11 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.gmf.runtime.diagram.ui,
  org.eclipse.sirius.ecore.extender,
  org.eclipse.sirius.tree.ui,
- com.google.gson;bundle-version="2.8.2"
+ com.google.gson
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy
 Import-Package: hu.blackbelt.judo.meta.expression,
- hu.blackbelt.judo.meta.expression.variable,
  hu.blackbelt.judo.meta.expression.adapters,
  hu.blackbelt.judo.meta.expression.adapters.esm,
  hu.blackbelt.judo.meta.expression.builder.jql,
@@ -44,7 +43,8 @@ Import-Package: hu.blackbelt.judo.meta.expression,
  hu.blackbelt.judo.meta.expression.constant.util.builder,
  hu.blackbelt.judo.meta.expression.support,
  hu.blackbelt.judo.meta.expression.util.builder,
- org.eclipse.sirius.common.tools.api.interpreter;version="3.2.0",
+ hu.blackbelt.judo.meta.expression.variable,
+ org.eclipse.sirius.common.tools.api.interpreter,
  org.eclipse.sirius.diagram.ui.tools.api.editor,
  org.eclipse.sirius.ui.business.api.editor,
  org.eclipse.ui.navigator

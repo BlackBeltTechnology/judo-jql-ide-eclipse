@@ -39,20 +39,6 @@
                         <configuration>
                             <file>${project.basedir}/category.xml</file>
                             <replacements>
-                                <!-- EMF Genmodel Generator -->
-                                <!--
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(emf-genmodel-generator\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${emf-genmodel-generator-version}"</value>
-                                </replacement>
-                                -->
-                                <!-- Judo Genmodel Generator -->
-                                <!--
-                                <replacement>
-                                    <token>(repository-reference\ location\=\")(.*?)(judo-genmodel-generator\/)(.*?)(\")</token>
-                                    <value>repository-reference location="$2$3${judo-genmodel-generator-version}"</value>
-                                </replacement>
-                                -->
                                 <!-- Epsilon Runtime -->
                                 <replacement>
                                     <token>(repository-reference\ location\=\")(.*?)(epsilon-runtime-eclipse\/)(.*?)(\")</token>

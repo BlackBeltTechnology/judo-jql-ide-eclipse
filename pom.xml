@@ -76,16 +76,13 @@
 		<tycho-version>1.7.0</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-		<emf-genmodel-generator-version>1.0.0</emf-genmodel-generator-version>
-		<judo-genmodel-generator-version>1.0.0</judo-genmodel-generator-version>
-
         <judo-meta-jql-version>1.0.1.20200630_013651_8437b63_develop</judo-meta-jql-version>
         <judo-meta-esm-version>1.1.0.20200629_201342_8f1e8ac_develop</judo-meta-esm-version>
 		<judo-meta-expression-version>1.0.1.20200630_020239_546d239_develop</judo-meta-expression-version>
         <judo-meta-measure-version>1.0.0.20200630_014254_d7bdaac_develop</judo-meta-measure-version>
 
 		<!-- Xtend / Xcore -->
-        <xtext-version>2.22.0</xtext-version>
+        <xtext-version>2.18.0</xtext-version>
         <epsilon-version>1.5.1</epsilon-version>
         <slf4j-version>1.6.6</slf4j-version>
         
@@ -550,30 +547,6 @@
 			<groupId>org.eclipse.epsilon</groupId>
 			<artifactId>epsilon-emf</artifactId>
 			<version>${epsilon-version}</version>
-		</dependency>
-
-		<dependency>
-			<groupId>hu.blackbelt.eclipse</groupId>
-			<artifactId>hu.blackbelt.eclipse.emf.genmodel.generator.core</artifactId>
-			<version>${emf-genmodel-generator-version}</version>
-		</dependency>
-
-		<dependency>
-			<groupId>hu.blackbelt.eclipse</groupId>
-			<artifactId>hu.blackbelt.eclipse.emf.genmodel.generator.builder</artifactId>
-			<version>${emf-genmodel-generator-version}</version>
-		</dependency>
-
-		<dependency>
-			<groupId>hu.blackbelt.eclipse</groupId>
-			<artifactId>hu.blackbelt.eclipse.emf.genmodel.generator.helper</artifactId>
-			<version>${emf-genmodel-generator-version}</version>
-		</dependency>
-
-		<dependency>
-			<groupId>hu.blackbelt.judo</groupId>
-			<artifactId>hu.blackbelt.judo.eclipse.emf.genmodel.generator.runtimemodel</artifactId>
-			<version>${judo-genmodel-generator-version}</version>
 		</dependency>
 
         <dependency>
