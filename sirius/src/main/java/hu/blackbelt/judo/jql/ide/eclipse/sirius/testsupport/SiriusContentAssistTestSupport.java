@@ -40,6 +40,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.PackageBuilder;
 import hu.blackbelt.judo.meta.esm.operation.Operation;
+import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.operation.Parameter;
 import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder;
 import hu.blackbelt.judo.meta.esm.operation.util.builder.ParameterBuilder;
@@ -281,7 +282,7 @@ public class SiriusContentAssistTestSupport {
 				Parameter outputParameter = ParameterBuilder.create().withLower(0).withUpper(1).withName("output").withTarget(entityTypes.get(typeName)).build();
 				newOperation = OperationBuilder.use(newOperation).withOutput(outputParameter).build();
 			}
-			return OperationBuilder.use(newOperation).withBound(true).withBody(jsonObject.get("body").getAsString());
+			return OperationBuilder.use(newOperation).withOperationType(OperationType.INSTANCE).withBody(jsonObject.get("body").getAsString());
 		}
 	};
 
