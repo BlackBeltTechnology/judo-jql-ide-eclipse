@@ -72,7 +72,7 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
 			.withAttributes(DataMemberBuilder.create().withName("boolean1").withDataType(booleanType).build()).build();
     	EntityType e2 = EntityTypeBuilder.create().withName("E2")
     			.withAttributes(DataMemberBuilder.create().withName("boolean2").withDataType(booleanType).build()).build();
-    	EntityType e1Child = EntityTypeBuilder.create().withName("E1Child")
+    	EntityType e1Child = EntityTypeBuilder.create().withName("Child")
     			.withGeneralizations(GeneralizationBuilder.create().withTarget(e1)).build();
     	Package package1 = PackageBuilder.create().withName("package1").withElements(
     			PackageBuilder.create().withName("package1_a").withElements(e1, e2, e1Child).build()).build();
@@ -121,7 +121,7 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
 
     @Test public void attribute() throws Exception {
         newBuilder().append("demo::package1::package1_a::E1!any().").assertText("boolean1");
-        newBuilder().append("demo::package1::package1_a::E1Child1!any().").assertText("boolean1");
+        newBuilder().append("demo::package1::package1_a::Child!any().").assertText("boolean1");
     }
 
     @Override public XtextResource getResourceFor(InputStream stream) {
