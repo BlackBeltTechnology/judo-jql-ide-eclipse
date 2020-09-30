@@ -42,7 +42,7 @@ public class ExpressionBuilderProvider {
 			} catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
 				new RuntimeException(e);
 			}
-			expressionBuilder = new JqlExpressionBuilder<>(modelAdapter, expressionModelResourceSupport.getResource());
+			expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
 			expressionBuilder.setResolveDerived(resolveDerived);
 			typeName = modelAdapter.buildTypeName((NamespaceElement) currentTransferObject).get();
 		}

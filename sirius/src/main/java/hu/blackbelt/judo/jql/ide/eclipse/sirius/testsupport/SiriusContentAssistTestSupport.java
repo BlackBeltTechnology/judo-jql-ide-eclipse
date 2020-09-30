@@ -69,6 +69,10 @@ public class SiriusContentAssistTestSupport {
 		Gson gson = gsonBuilder.create();
 		model = gson.fromJson(modelJson, Model.class);
 	}
+	
+	public SiriusContentAssistTestSupport(Model model) {
+		this.model = model;
+	}
 
 	public Model getModel() {
 		return model;
