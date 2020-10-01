@@ -21,13 +21,13 @@ import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
 
 public class FunctionProposalCollector {
 
-	private static Map<Class<? extends Expression>, List<FunctionProposal>> map = new HashMap<>();
+	private static Map<Class<? extends Expression>, List<ExpressionFunctionProposal>> map = new HashMap<>();
 
 	private static final String FORMAT = "<b>%s</b> : %s</i><br><br>%s";
 
 	private ExpressionBuildingVariableResolver variableResolver;
 
-	public static enum FunctionProposal {
+	public static enum ExpressionFunctionProposal implements FunctionProposal {
 		LENGTH("length()", "length()", StringExpression.class, "Returns the length of the string in characters",
 				"Numeric"),
 		FIRST("first(|)", "first(<i>n</i>)", StringExpression.class,
@@ -67,23 +67,29 @@ public class FunctionProposalCollector {
 		ASTYPE("asType(|)", "asType(<i>type</i>)", ObjectExpression.class,
 				"Evaluates to the operand if its type is the same as given, otherwise evaluates as <b>undefined</b>",
 				"Object"),
+		ISDEFINED("isDefined()", "isDefined()", ObjectExpression.class,
+				"Evaluates to true if the object is not undefined",
+				"Boolean"),
+		ISUNDEFINED("isUndefined()", "isUndefined()", ObjectExpression.class,
+				"Evaluates to true if the object is undefined",
+				"Boolean"),
 		
 		ANY("any()", "any()", CollectionExpression.class,
 				"Returns an unspecified element from a collection.",
 				"Object"),
 
-		HEAD("head()", "head()", OrderedCollectionExpression.class,
-				"Returns the first element in an ordered collection.",
+		HEAD("head(|)", "head(<i>variable</i> | <i>selector</i> [ASC|DESC])", CollectionExpression.class,
+				"Returns the first element based on the given sorting.",
 				"Object"),
-		TAIL("tail()", "tail()", OrderedCollectionExpression.class,
-				"Returns the last element in an ordered collection.",
+		TAIL("tail(|)", "tail(<i>variable</i> | <i>selector</i> [ASC|DESC])", OrderedCollectionExpression.class,
+				"Returns the last element based on the given sotring.",
 				"Object"),
-		LIMIT("limit(|)", "limit(<i>count</i>, <i>offset</i>)", OrderedCollectionExpression.class,
-				"Returns <i>count</i> number of elements from the <i>offset</i>.",
-				"Collection"),
-		JOIN("join()", "join(<i>variable</i> | <i>selector</i>, <i>delimiter</i>)", CollectionExpression.class,
-				"Evaluates to a string, where the given selection is concatenated using delimiter e.g. <pre><b>self=>products!join(p | p.productName, ', ')</b></pre>.",
-				"String"),
+//		LIMIT("limit(|)", "limit(<i>count</i>, <i>offset</i>)", OrderedCollectionExpression.class,
+//				"Returns <i>count</i> number of elements from the <i>offset</i>.",
+//				"Collection"),
+//		JOIN("join()", "join(<i>variable</i> | <i>selector</i>, <i>delimiter</i>)", CollectionExpression.class,
+//				"Evaluates to a string, where the given selection is concatenated using delimiter e.g. <pre><b>self=>products!join(p | p.productName, ', ')</b></pre>.",
+//				"String"),
 		COUNT("count()", "count()", CollectionExpression.class,
 				"Evaluates to the number of elements in the collection.",
 				"Integer"),
@@ -107,12 +113,15 @@ public class FunctionProposalCollector {
 				"Numeric"),		
 		SUM("sum(|)", "sum(<i>variable</i> | <i>selector</i>)", CollectionExpression.class,
 				"Returns sum of the numbers by applying the selector on the collection elements",
-				"Numeric")
+				"Numeric"),
+		EMPTY("empty()", "empty()", CollectionExpression.class,
+				"Returns true if the collection is empty",
+				"Boolean"),
 
 		;
 		
-		public static List<FunctionProposal> getLambdaEnabledProposals() {
-			return Arrays.asList(JOIN, SORT, FILTER, MIN, MAX, AVG, SUM);
+		public static List<ExpressionFunctionProposal> getLambdaEnabledProposals() {
+			return Arrays.asList(/*JOIN,*/ SORT, FILTER, MIN, MAX, AVG, SUM, HEAD, TAIL);
 		}
 
 		private String completion;
@@ -120,7 +129,7 @@ public class FunctionProposalCollector {
 		private String documentation;
 		private String returnType;
 
-		FunctionProposal(String completion, String display, Class<? extends Expression> expressionType,
+		ExpressionFunctionProposal(String completion, String display, Class<? extends Expression> expressionType,
 				String documentation, String returnType) {
 			
 			this.completion = completion;
@@ -133,24 +142,22 @@ public class FunctionProposalCollector {
 			map.get(expressionType).add(this);
 		}
 
+		@Override
 		public String getHtmlDescription() {
 			return String.format(FORMAT, display, returnType, documentation);
 		}
 
-		public static List<FunctionProposal> getFunctionsForExpression(Expression expression) {
-			return map.entrySet().stream().filter(entry -> entry.getKey().isInstance(expression))
-					.flatMap(entry -> entry.getValue().stream()).collect(Collectors.toList());
-		}
-
+		@Override
 		public String getCompletion() {
 			return completion;
 		}
 
+		@Override
 		public String getDisplay() {
 			return display;
 		}
 	}
-
+	
 	public FunctionProposalCollector() {
 		this.variableResolver = new JqlExpressionBuildingContext();
 	}
@@ -159,12 +166,17 @@ public class FunctionProposalCollector {
 		this.variableResolver = variableResolver; 
 	}
 
+	public static List<ExpressionFunctionProposal> getFunctionsForExpression(Expression expression) {
+		return map.entrySet().stream().filter(entry -> entry.getKey().isInstance(expression))
+				.flatMap(entry -> entry.getValue().stream()).collect(Collectors.toList());
+	}
+
 	public List<Proposal> getProposals(ExpressionProposalProviderContext context, FunctionCall functionCall) {
 		List<Proposal> proposals = new ArrayList<>();
 		context.addLambdaVariablesToScope(functionCall, variableResolver);
 		FunctionedExpression copy = AbstractProposalProviderContext.deleteFromParentCopy(FunctionedExpression.class, functionCall);
 		Expression operandExpression = context.createExpression(copy, variableResolver);
-		for (FunctionProposal function : FunctionProposal.getFunctionsForExpression(operandExpression)) {
+		for (ExpressionFunctionProposal function : getFunctionsForExpression(operandExpression)) {
 			proposals.add(new Proposal.Builder().withText(function.getCompletion())
 					.withDisplayText(function.getDisplay()).withAdditionalInfo(function.getHtmlDescription()).build());
 		}
