@@ -6,11 +6,12 @@ import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
 
-import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.FunctionProposalCollector.ExpressionFunctionProposal;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 
 public class FunctionLambdaArgumentProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
 
+	private ExpressionFunctionProposals expressionFunctionProposals = new ExpressionFunctionProposals();
+	
 	public List<String> lambdaFuctions = Arrays.asList("sort", "min");
 
 	public FunctionLambdaArgumentProposalProvider(EObject model, ExpressionProposalProviderContext context) {
@@ -22,7 +23,7 @@ public class FunctionLambdaArgumentProposalProvider extends AbstractProposalProv
 		List<Proposal> proposals = new ArrayList<>();
 		if (xtextModel instanceof JqlFunction) {
 			JqlFunction jqlFunction = (JqlFunction) xtextModel;
-			if (ExpressionFunctionProposal.getLambdaEnabledProposals().stream().map(ExpressionFunctionProposal::name).anyMatch(name -> name.equals(jqlFunction.getName().toUpperCase()))) {
+			if (expressionFunctionProposals.getLambdaEnabledProposals().stream().map(FunctionProposal::getId).anyMatch(name -> name.equals(jqlFunction.getName().toUpperCase()))) {
 			Proposal proposal = new Proposal.Builder()
 					.withText(context.getContentAssistContext().getPrefix().length() == 0 ? "element" : context.getContentAssistContext().getPrefix())
 					.withPriority(Proposal.MAX_PRIORITY)
