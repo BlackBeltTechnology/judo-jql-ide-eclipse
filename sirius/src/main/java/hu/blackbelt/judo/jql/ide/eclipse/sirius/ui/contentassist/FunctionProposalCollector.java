@@ -19,7 +19,7 @@ public class FunctionProposalCollector {
 
 	private ExpressionBuildingVariableResolver variableResolver;
 	
-	private ExpressionFunctionProposals expressionFunctionProposals = new ExpressionFunctionProposals();
+	protected ExpressionFunctionProposals expressionFunctionProposals = new ExpressionFunctionProposals();
 
 	public FunctionProposalCollector() {
 		this.variableResolver = new JqlExpressionBuildingContext();

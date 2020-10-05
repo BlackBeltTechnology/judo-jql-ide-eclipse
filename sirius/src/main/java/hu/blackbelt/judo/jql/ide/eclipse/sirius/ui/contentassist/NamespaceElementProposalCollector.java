@@ -3,9 +3,11 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.Proposal;
 import hu.blackbelt.judo.meta.esm.namespace.Namespace;
@@ -23,6 +25,7 @@ public class NamespaceElementProposalCollector {
 
 	private List<Class<? extends NamespaceElement>> includeOnly = new ArrayList<>();
 	private Map<Class<? extends NamespaceElement>, Integer> priorityOffsets = new HashMap<>();
+	private Map<Predicate<NamespaceElement>, String> icons = new LinkedHashMap<>();
 
 	public NamespaceElementProposalCollector() {
 		this(Arrays.asList(hu.blackbelt.judo.meta.esm.namespace.Package.class, EntityType.class,
@@ -35,8 +38,22 @@ public class NamespaceElementProposalCollector {
 		priorityOffsets.put(TransferObjectType.class, 10);
 		priorityOffsets.put(EntityType.class, 10);
 		priorityOffsets.put(Primitive.class, 5);
+		icons.put(e -> e instanceof EntityType, "entity.png");
+		icons.put(e -> e instanceof TransferObjectType && ((TransferObjectType)e).isMapped(), "mappedtransferobject.png");
+		icons.put(e -> e instanceof TransferObjectType && ((TransferObjectType)e).isMapped(), "unmappedtransferobject.png");
+		icons.put(e -> e instanceof hu.blackbelt.judo.meta.esm.namespace.Package, "package.png");
+		icons.put(e -> e instanceof EnumerationType, "enum.gif");
+		icons.put(e -> e instanceof DataType, "datatype.gif");		
 	}
-
+	
+	public void setPriority(Class<? extends NamespaceElement> clazz, Integer priorityOffset) {
+		priorityOffsets.put(clazz, priorityOffset);
+	}
+	
+	public void setIcon(Predicate<NamespaceElement> predicate, String icon) {
+		icons.put(predicate, icon);
+	}
+	
 	public List<Proposal> getProposals(ExpressionProposalProviderContext context, QualifiedName existingQName) {
 		List<Proposal> result = new ArrayList<>();
 		List<String> namespaceElements = new ArrayList<>();
@@ -85,23 +102,12 @@ public class NamespaceElementProposalCollector {
 					String text = elementToAdd.getFQName().replaceAll(namespaceString, "");
 					Proposal.Builder proposalBuilder = new Proposal.Builder().withDisplayText(displayText)
 							.withText(text).withPriority(priority);
-					if (elementToAdd instanceof EntityType) {
-						proposalBuilder.withImage("entity.png");
-					} else if (elementToAdd instanceof TransferObjectType) {
-						if (((TransferObjectType) elementToAdd).isMapped()) {
-							proposalBuilder.withImage("mappedtransferobject.png");
-						} else {
-							proposalBuilder.withImage("unmappedtransferobject.png");
+					for (Map.Entry<Predicate<NamespaceElement>, String> iconEntry : icons.entrySet()) {
+						if (iconEntry.getKey().test(elementToAdd)) {
+							proposalBuilder.withImage(iconEntry.getValue());
 						}
-					} else if (elementToAdd instanceof hu.blackbelt.judo.meta.esm.namespace.Package) {
-						proposalBuilder.withImage("package.png");
-					} else if (elementToAdd instanceof EnumerationType) {
-						proposalBuilder.withImage("enum.gif");
-					} else if (elementToAdd instanceof DataType) {
-						proposalBuilder.withImage("datatype.gif");
 					}
 					result.add(proposalBuilder.build());
-
 				}
 				if (elementToAdd instanceof Namespace) {
 					elementsToAdd.addAll(((Namespace) elementToAdd).getElements());
