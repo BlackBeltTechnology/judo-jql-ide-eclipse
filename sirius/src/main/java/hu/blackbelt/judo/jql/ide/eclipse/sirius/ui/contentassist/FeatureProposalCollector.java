@@ -8,13 +8,11 @@ import org.eclipse.emf.ecore.EObject;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist.AbstractProposalProvider.Proposal;
 import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
-import hu.blackbelt.judo.meta.esm.structure.DataFeature;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.DataMember;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
-import hu.blackbelt.judo.meta.esm.structure.RelationFeature;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.expression.CollectionExpression;
 import hu.blackbelt.judo.meta.expression.Expression;
@@ -40,8 +38,7 @@ public class FeatureProposalCollector {
 	}
 
 	private List<Proposal> getAttributes(TransferObjectType objectType) {
-		return objectType.eContents().stream()
-				.filter(elem -> elem instanceof DataFeature)
+		return EsmUtils.getAllDataMembers(objectType).stream()
 				.map(elem -> new Proposal.Builder()
 						.withText(((NamedElement) elem).getName())
 						.withDisplayText(getDisplayText((NamedElement)elem))
@@ -52,8 +49,7 @@ public class FeatureProposalCollector {
 	}
 	
 	private List<Proposal> getRelations(TransferObjectType objectType) {
-		return objectType.eContents().stream()
-				.filter(elem -> elem instanceof RelationFeature)
+		return EsmUtils.getAllRelationFeatures(objectType).stream()
 				.map(elem -> new Proposal.Builder()
 						.withText(((NamedElement) elem).getName())
 						.withDisplayText(getDisplayText((NamedElement)elem))

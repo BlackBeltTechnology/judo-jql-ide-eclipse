@@ -30,8 +30,7 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.sirius.diagram.ui,
  org.eclipse.gmf.runtime.diagram.ui,
  org.eclipse.sirius.ecore.extender,
- org.eclipse.sirius.tree.ui,
- com.google.gson
+ org.eclipse.sirius.tree.ui
 Bundle-RequiredExecutionEnvironment: JavaSE-1.8
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy

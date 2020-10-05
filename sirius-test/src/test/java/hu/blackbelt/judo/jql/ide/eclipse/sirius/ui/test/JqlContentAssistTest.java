@@ -5,9 +5,22 @@ import com.google.inject.Provider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport.InteractiveDialog;
+import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
+import hu.blackbelt.judo.meta.esm.namespace.Package;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.PackageBuilder;
+import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder;
 import hu.blackbelt.judo.meta.esm.structure.DataFeature;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.GeneralizationBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.BooleanType;
+import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,27 +63,28 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
     protected Provider<XtextResourceSet> resourceSetProvider;
 
     private DataFeature currentElement;
-    private String testModel = "        {\n" + 
-    		"            \"type Boolean\": { name: \"boolean\" },\n" + 
-    		"            \"package package1\": {\n" + 
-    		"                \"package package1_a\": {\n" + 
-    		"                    \"entity E1\": {\n" + 
-    		"                        \"member boolean1\": { type: \"boolean\" }\n" + 
-    		"                    },\n" + 
-    		"                    \"entity E2\" : {\n" + 
-    		"                        \"member boolean2\": { type: \"boolean\" }\n" + 
-    		"                    }\n" + 
-    		"                }\n" + 
-    		"            },\n" + 
-    		"            \"package package2\": {\n" + 
-    		"            }\n" + 
-    		"        }\n" + 
-    		"";
 
+    private Model testModel() { 
+    	BooleanType booleanType = BooleanTypeBuilder.create().withName("Boolean").build();
+    	StringType stringType = StringTypeBuilder.create().withName("String").build();
+    	Package types = PackageBuilder.create().withName("types")
+    			.withElements(booleanType, stringType).build();
+    	EntityType e1 = EntityTypeBuilder.create().withName("E1")
+			.withAttributes(DataMemberBuilder.create().withName("boolean1").withDataType(booleanType).build()).build();
+    	EntityType e2 = EntityTypeBuilder.create().withName("E2")
+    			.withAttributes(DataMemberBuilder.create().withName("boolean2").withDataType(booleanType).build()).build();
+    	EntityType e1Child = EntityTypeBuilder.create().withName("Child")
+    			.withGeneralizations(GeneralizationBuilder.create().withTarget(e1)).build();
+    	Package package1 = PackageBuilder.create().withName("package1").withElements(
+    			PackageBuilder.create().withName("package1_a").withElements(e1, e2, e1Child).build()).build();
+    	Package package2 = PackageBuilder.create().withName("package2").build();
+    	Model model = ModelBuilder.create().withName("demo").withElements(types, package1, package2).build();
+    	return model;
+    }
     
     @BeforeEach
     public void createModel() {
-        helper = new SiriusContentAssistTestSupport(testModel);
+        helper = new SiriusContentAssistTestSupport(testModel());
         NamedElement entityType = helper.getModel().getElementByName("demo::package1::package1_a::E1");
         currentElement = ((EntityType)entityType).getAttributes().stream().filter(it -> it.getName().equals("boolean1")).findAny().get();
     }
@@ -108,6 +122,7 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
 
     @Test public void attribute() throws Exception {
         newBuilder().append("demo::package1::package1_a::E1!any().").assertText("boolean1");
+        newBuilder().append("demo::package1::package1_a::Child!any().").assertText("boolean1");
     }
 
     @Override public XtextResource getResourceFor(InputStream stream) {
