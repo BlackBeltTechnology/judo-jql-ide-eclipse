@@ -25,7 +25,7 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	@Inject
 	PluginImageHelper imageHelper;
 
-	private ExpressionProposalProviderContext getContext(ContentAssistContext contentAssistContext) {
+	private ExpressionProposalProviderContext getProposalProviderContext(ContentAssistContext contentAssistContext) {
 		if (context == null) {
 			context = new ExpressionProposalProviderContext(contentAssistContext);
 		}
@@ -35,32 +35,37 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	@Override
 	public void complete_FeatureName(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		FeatureNameProposalProvider provider = new FeatureNameProposalProvider(model, getContext(context));
+		FeatureNameProposalProvider provider = new FeatureNameProposalProvider(model, getProposalProviderContext(context));
 		acceptProposals(this, provider, context, acceptor);
 	}
 
 	@Override
 	public void complete_QualifiedNameElement(EObject model, RuleCall ruleCall, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(this, new QualifiedNameElementProposalProvider(model, getContext(context)), context, acceptor);
+		acceptProposals(this, new QualifiedNameElementProposalProvider(model, getProposalProviderContext(context)), context, acceptor);
+	}
+	
+	@Override
+	public void complete_EnumValue(EObject model, RuleCall ruleCall, ContentAssistContext context, ICompletionProposalAcceptor acceptor) {
+		acceptProposals(this, new EnumValueProposalProvider(model, getProposalProviderContext(context)), context, acceptor);
 	}
 
 	@Override
 	public void completeFunction_Name(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(this, new FunctionNameProposalProvider(model, getContext(context)), context, acceptor);
+		acceptProposals(this, new FunctionNameProposalProvider(model, getProposalProviderContext(context)), context, acceptor);
 	}
 	
 	@Override
 	public void completeFunction_LambdaArgument(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(this, new FunctionLambdaArgumentProposalProvider(model, getContext(context)), context, acceptor);
+		acceptProposals(this, new FunctionLambdaArgumentProposalProvider(model, getProposalProviderContext(context)), context, acceptor);
 	}
 	
 	@Override
 	public void completeFunctionParameter_Expression(EObject model, Assignment assignment, ContentAssistContext context,
 			ICompletionProposalAcceptor acceptor) {
-		acceptProposals(this, new FunctionParameterExpressionProposalProvider(model, getContext(context)), context, acceptor);
+		acceptProposals(this, new FunctionParameterExpressionProposalProvider(model, getProposalProviderContext(context)), context, acceptor);
 	}
 
 	

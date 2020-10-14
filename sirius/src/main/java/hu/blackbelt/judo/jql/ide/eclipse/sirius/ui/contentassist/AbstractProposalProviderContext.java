@@ -1,6 +1,7 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +26,7 @@ import hu.blackbelt.judo.meta.expression.util.builder.TypeNameBuilder;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionCall;
 import hu.blackbelt.judo.meta.jql.jqldsl.FunctionedExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
+import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
 public abstract class AbstractProposalProviderContext {
 
@@ -47,6 +49,13 @@ public abstract class AbstractProposalProviderContext {
 
 	}
 
+	public TypeName getTypeName(QualifiedName qName) {
+		List<String> namespaceElements = new ArrayList<>();
+		namespaceElements.addAll(qName.getNamespaceElements());
+		namespaceElements.add(qName.getName());
+		return getTypeName(namespaceElements);
+	}
+	
 	public TypeName getTypeName(List<String> namespaceElements) {
 		TypeName typeName;
 		if (namespaceElements.size() == 1) {

@@ -17,6 +17,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.type.EnumerationType;
 import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
 import hu.blackbelt.judo.meta.expression.variable.Variable;
@@ -27,6 +28,8 @@ import hu.blackbelt.judo.meta.jql.jqldsl.NavigationExpression;
 import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
 public class QualifiedNameElementProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
+
+	private static final List<Class<? extends NamespaceElement>> DEFAULT_NAMESPACE_ELEMENTS = Arrays.asList(Package.class, EntityType.class, TransferObjectType.class, EnumerationType.class);
 
 	public QualifiedNameElementProposalProvider(EObject model, ExpressionProposalProviderContext context) {
 		super(model, context);
@@ -45,7 +48,7 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 		if (xtextModel instanceof QualifiedName) {
 			// we are completing a qualified name segment
 			QualifiedName qName = (QualifiedName) xtextModel;
-			result.addAll(new NamespaceElementProposalCollector(Arrays.asList(Package.class, EntityType.class, TransferObjectType.class)).getProposals(context, qName));
+			result.addAll(new NamespaceElementProposalCollector(DEFAULT_NAMESPACE_ELEMENTS).getProposals(context, qName));
 		} else {
 			// we are at the beginning
 			result.addAll(startQualifiedName());
@@ -59,7 +62,7 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 		if (context.getCurrentSelf() != null) {
 			topLevelElements.add(new Proposal.Builder().withText("self").withPriority(1000).build());
 		}
-		topLevelElements.addAll(new NamespaceElementProposalCollector(Arrays.asList(EntityType.class, Package.class, TransferObjectType.class)).getProposals(context, null));
+		topLevelElements.addAll(new NamespaceElementProposalCollector(DEFAULT_NAMESPACE_ELEMENTS).getProposals(context, null));
 		topLevelElements.add(new Proposal.Builder().withText(context.getEsmModel().getName()).withPriority(0).build());
 		return topLevelElements;
 	}
