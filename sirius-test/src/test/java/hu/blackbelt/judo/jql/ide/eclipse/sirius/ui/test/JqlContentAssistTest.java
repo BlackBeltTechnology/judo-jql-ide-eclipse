@@ -132,8 +132,8 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
     }
 
     @Test public void attribute() throws Exception {
-        newBuilder().append("demo::package1::package1_a::E1!any().").assertText("boolean1");
-        newBuilder().append("demo::package1::package1_a::Child!any().").assertText("boolean1");
+        newBuilder().append("demo::package1::package1_a::E1!any().").assertProposal("boolean1");
+        newBuilder().append("demo::package1::package1_a::Child!any().").assertText("boolean1","country");
     }
 
     @Override public XtextResource getResourceFor(InputStream stream) {
