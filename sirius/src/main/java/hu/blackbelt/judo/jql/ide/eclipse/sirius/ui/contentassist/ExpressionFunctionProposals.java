@@ -65,9 +65,15 @@ public class ExpressionFunctionProposals extends AbstractFunctionProposals {
 		addProposal("HEAD", "head(|)", "head(<i>variable</i> | <i>selector</i> [ASC|DESC])", CollectionExpression.class,
 				"Returns the first element based on the given sorting.",
 				"Object");
-		addProposal("TAIL", "tail(|)", "tail(<i>variable</i> | <i>selector</i> [ASC|DESC])", OrderedCollectionExpression.class,
-				"Returns the last element based on the given sotring.",
+		addProposal("TAIL", "tail(|)", "tail(<i>variable</i> | <i>selector</i> [ASC|DESC])", CollectionExpression.class,
+				"Returns the last element based on the given sorting.",
 				"Object");
+		addProposal("HEADS", "heads(|)", "heads(<i>variable</i> | <i>selector</i> [ASC|DESC])", CollectionExpression.class,
+				"Returns the first elements based on the given sorting.",
+				"Collection");
+		addProposal("TAILS", "tails(|)", "tails(<i>variable</i> | <i>selector</i> [ASC|DESC])", CollectionExpression.class,
+				"Returns the last elements based on the given sorting.",
+				"Collection");		
 		addProposal("LIMIT", "limit(|)", "limit(<i>count</i>, <i>offset</i>)", OrderedCollectionExpression.class,
 				"Returns <i>count</i> number of elements from the <i>offset</i>.",
 				"Collection");
