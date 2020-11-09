@@ -50,11 +50,12 @@ public class JqlSiriusWidget {
 	}
 
 	public void resetDirty() {
-		this.modificationStamp = retrieveModificationStamp();
+		modificationStamp = retrieveModificationStamp();
+		System.out.println("Resetdirty as " + modificationStamp);
 	}
 
 	private long retrieveModificationStamp() {
-		return this.editor.getDocument().getModificationStamp();
+		return editor.getDocument().getModificationStamp();
 	}
 
 	public boolean isDirty() {
@@ -85,8 +86,8 @@ public class JqlSiriusWidget {
 	}
 
 	public String getText() {
-		StyledText textWidget = getTextWidget();
-		return textWidget != null ? textWidget.getText() : null;
+		XtextDocument document = getDocument();
+		return document == null ? null : document.get();
 	}
 
 	public StyledText getTextWidget() {

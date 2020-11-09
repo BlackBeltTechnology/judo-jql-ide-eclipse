@@ -92,7 +92,6 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 			commit(widget.getText());
 			widget.resetDirty();
 		}
-
 		controller.removeValueConsumer();
 		newValueConsumer = null;
 		super.aboutToBeHidden();
