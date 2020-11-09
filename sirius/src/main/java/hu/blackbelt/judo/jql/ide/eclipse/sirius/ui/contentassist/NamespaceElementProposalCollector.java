@@ -39,21 +39,23 @@ public class NamespaceElementProposalCollector {
 		priorityOffsets.put(EntityType.class, 10);
 		priorityOffsets.put(Primitive.class, 5);
 		icons.put(e -> e instanceof EntityType, "entity.png");
-		icons.put(e -> e instanceof TransferObjectType && ((TransferObjectType)e).isMapped(), "mappedtransferobject.png");
-		icons.put(e -> e instanceof TransferObjectType && ((TransferObjectType)e).isMapped(), "unmappedtransferobject.png");
+		icons.put(e -> e instanceof TransferObjectType && ((TransferObjectType) e).isMapped(),
+				"mappedtransferobject.png");
+		icons.put(e -> e instanceof TransferObjectType && ((TransferObjectType) e).isMapped(),
+				"unmappedtransferobject.png");
 		icons.put(e -> e instanceof hu.blackbelt.judo.meta.esm.namespace.Package, "package.png");
 		icons.put(e -> e instanceof EnumerationType, "enum.gif");
-		icons.put(e -> e instanceof DataType, "datatype.gif");		
+		icons.put(e -> e instanceof DataType, "datatype.gif");
 	}
-	
+
 	public void setPriority(Class<? extends NamespaceElement> clazz, Integer priorityOffset) {
 		priorityOffsets.put(clazz, priorityOffset);
 	}
-	
+
 	public void setIcon(Predicate<NamespaceElement> predicate, String icon) {
 		icons.put(predicate, icon);
 	}
-	
+
 	public List<Proposal> getProposals(ExpressionProposalProviderContext context, QualifiedName existingQName) {
 		List<Proposal> result = new ArrayList<>();
 		List<String> namespaceElements = new ArrayList<>();
@@ -65,7 +67,7 @@ public class NamespaceElementProposalCollector {
 		Optional<Namespace> namespaceOptional = Optional.empty();
 		if (namespaceElements.size() == 1) {
 			// add model name to completion
-			if (context.getEsmModel().getName().equals(namespaceElements.get(0))) {
+			if (context.getEsmModel().getName().equalsIgnoreCase(namespaceElements.get(0))) {
 				namespaceOptional = Optional.of(context.getEsmModel());
 			}
 		} else if (namespaceElements.isEmpty()) {
@@ -96,18 +98,20 @@ public class NamespaceElementProposalCollector {
 				}
 				if (include) {
 					int priority;
-					TypeName typeName = context.getExpressionModelAdapter().buildTypeName(elementToAdd).get();
-					priority = 100 - typeName.getNamespace().split("::").length + priorityOffset * 50;
-					String displayText = elementToAdd.getFQName();
-					String text = elementToAdd.getFQName().replaceAll(namespaceString, "");
-					Proposal.Builder proposalBuilder = new Proposal.Builder().withDisplayText(displayText)
-							.withText(text).withPriority(priority);
-					for (Map.Entry<Predicate<NamespaceElement>, String> iconEntry : icons.entrySet()) {
-						if (iconEntry.getKey().test(elementToAdd)) {
-							proposalBuilder.withImage(iconEntry.getValue());
+					TypeName typeName = context.getExpressionModelAdapter().buildTypeName(elementToAdd).orElse(null);
+					if (typeName != null) {
+						priority = 100 - typeName.getNamespace().split("::").length + priorityOffset * 50;
+						String displayText = elementToAdd.getFQName();
+						String text = elementToAdd.getFQName().replaceAll(namespaceString, "");
+						Proposal.Builder proposalBuilder = new Proposal.Builder().withDisplayText(displayText)
+								.withText(text).withPriority(priority);
+						for (Map.Entry<Predicate<NamespaceElement>, String> iconEntry : icons.entrySet()) {
+							if (iconEntry.getKey().test(elementToAdd)) {
+								proposalBuilder.withImage(iconEntry.getValue());
+							}
 						}
+						result.add(proposalBuilder.build());
 					}
-					result.add(proposalBuilder.build());
 				}
 				if (elementToAdd instanceof Namespace) {
 					elementsToAdd.addAll(((Namespace) elementToAdd).getElements());

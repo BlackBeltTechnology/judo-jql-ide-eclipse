@@ -69,8 +69,7 @@ public abstract class AbstractProposalProvider<T extends AbstractProposalProvide
 		private PrefixMatcher prefixMatcher = new PrefixMatcher() {
 			@Override
 			public boolean isCandidateMatchingPrefix(String name, String prefix) {
-				// return prefix == null || prefix.length() == 0 || name.contains(prefix);
-				return name.contains(prefix);
+				return name.toLowerCase().contains(prefix.toLowerCase());
 			}
 		};
 
