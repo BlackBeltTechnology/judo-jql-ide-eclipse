@@ -51,7 +51,6 @@ public class JqlSiriusWidget {
 
 	public void resetDirty() {
 		modificationStamp = retrieveModificationStamp();
-		System.out.println("Resetdirty as " + modificationStamp);
 	}
 
 	private long retrieveModificationStamp() {
