@@ -17,7 +17,7 @@ public class FunctionProposalCollector {
 
 	public static final String FORMAT = "<b>%s</b> : %s</i><br><br>%s";
 
-	private ExpressionBuildingVariableResolver variableResolver;
+	protected ExpressionBuildingVariableResolver variableResolver;
 	
 	protected ExpressionFunctionProposals expressionFunctionProposals = new ExpressionFunctionProposals();
 

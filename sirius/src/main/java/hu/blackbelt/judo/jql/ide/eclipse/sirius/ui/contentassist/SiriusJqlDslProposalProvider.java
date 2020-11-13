@@ -28,6 +28,8 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 	private ExpressionProposalProviderContext getProposalProviderContext(ContentAssistContext contentAssistContext) {
 		if (context == null) {
 			context = new ExpressionProposalProviderContext(contentAssistContext);
+		} else {
+			context.setContentAssistContext(contentAssistContext);
 		}
 		return context;
 	}

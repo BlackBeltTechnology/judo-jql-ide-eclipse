@@ -34,7 +34,7 @@ public abstract class AbstractProposalProviderContext {
 	private final TransferObjectType currentTransferObject;
 	private final EntityType currentSelf;
 	private final Model esmModel;
-	private final ContentAssistContext contentAssistContext;
+	private ContentAssistContext contentAssistContext;
 
 	public AbstractProposalProviderContext(ContentAssistContext contentAssistContext) {
 		this.contentAssistContext = contentAssistContext;
@@ -92,6 +92,10 @@ public abstract class AbstractProposalProviderContext {
 	}
 	
 	public abstract EsmModelAdapter getExpressionModelAdapter();
+
+	public void setContentAssistContext(ContentAssistContext contentAssistContext) {
+		this.contentAssistContext = contentAssistContext;
+	}
 
 	public ContentAssistContext getContentAssistContext() {
 		return contentAssistContext;
