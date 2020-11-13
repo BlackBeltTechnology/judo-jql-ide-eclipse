@@ -77,8 +77,8 @@
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
         <judo-meta-jql-version>1.0.1.20201106_190924_7405a00_develop</judo-meta-jql-version>
-        <judo-meta-esm-version>1.1.0.20201106_174102_2698258_develop</judo-meta-esm-version>
-		<judo-meta-expression-version>1.0.1.20201106_192646_9283865_develop</judo-meta-expression-version>
+        <judo-meta-esm-version>1.1.0.20201113_150823_a826c19_develop</judo-meta-esm-version>
+		<judo-meta-expression-version>1.0.1.20201111_090716_dac6115_develop</judo-meta-expression-version>
         <judo-meta-measure-version>1.0.0.20201106_191635_909995e_develop</judo-meta-measure-version>
 
 		<!-- Xtend / Xcore -->

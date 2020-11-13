@@ -17,7 +17,7 @@ public class SiriusJqlDslValidator extends JqlDslValidator {
 	private JqlExpressionBuildingValidator jqlExpressionBuildingValidator = new JqlExpressionBuildingValidator();
 
 	@Check
-	public void collectScriptBuildingErrors(JqlExpression jqlExpression) {
+	public void collectExpressionBuildingErrors(JqlExpression jqlExpression) {
 		if (jqlExpression.eContainer() == null) {
 			try {
 				TransferObjectType currentTransferObject = ResourceHelper.getSyntheticCurrentTransferObject(jqlExpression.eResource().getResourceSet());

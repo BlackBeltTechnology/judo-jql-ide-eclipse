@@ -1,23 +1,32 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.validation;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
-import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EObject;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
+import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
 import hu.blackbelt.judo.meta.esm.type.Primitive;
+import hu.blackbelt.judo.meta.expression.CollectionExpression;
+import hu.blackbelt.judo.meta.expression.CustomExpression;
+import hu.blackbelt.judo.meta.expression.DateExpression;
+import hu.blackbelt.judo.meta.expression.DecimalExpression;
+import hu.blackbelt.judo.meta.expression.EnumerationExpression;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.IntegerExpression;
 import hu.blackbelt.judo.meta.expression.LogicalExpression;
+import hu.blackbelt.judo.meta.expression.ObjectExpression;
+import hu.blackbelt.judo.meta.expression.ReferenceExpression;
 import hu.blackbelt.judo.meta.expression.StringExpression;
+import hu.blackbelt.judo.meta.expression.TimestampExpression;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
-import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilder;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingError;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
 
@@ -29,16 +38,18 @@ public class JqlExpressionBuildingValidator {
 		try {
 			ExpressionBuilderProvider builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);
 			Expression expression = builderProvider.createExpression(currentEntity, jqlExpression);
+			List<String> typeValidationErrors = new ArrayList<>();
 			if (currentProperty instanceof PrimitiveTypedElement) {
 				Primitive dataType = ((PrimitiveTypedElement) currentProperty).getDataType();
-				List<String> typeValidationErrors = new PrimitiveTypeValidator(expression, dataType,
+				 typeValidationErrors = new PrimitiveTypeValidator(expression, dataType,
 						builderProvider.getModelAdapter()).validateTypes();
-				for (String typeValidationError : typeValidationErrors) {
-					errors.add(new JqlExpressionBuildingError(typeValidationError, jqlExpression));
-				}
 			} else if (currentProperty instanceof ReferenceTypedElement) {
-
+				ReferenceTypedElement rte = (ReferenceTypedElement) currentProperty;
+				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter()).validateType();
 			}
+			for (String typeValidationError : typeValidationErrors) {
+				errors.add(new JqlExpressionBuildingError(typeValidationError, jqlExpression));
+			}							
 		} catch (JqlExpressionBuildException e) {
 			errors.addAll(e.getErrors());
 		}
@@ -58,21 +69,78 @@ public class JqlExpressionBuildingValidator {
 
 		public List<String> validateTypes() {
 			List<String> errors = new ArrayList<>();
-			validatePrimitiveType(modelAdapter::isBoolean, LogicalExpression.class, errors);
-			validatePrimitiveType(modelAdapter::isInteger, IntegerExpression.class, errors);
-			validatePrimitiveType(modelAdapter::isString, StringExpression.class, errors);
+			boolean valid =
+					expression instanceof LogicalExpression && modelAdapter.isBoolean(dataType) ||
+					expression instanceof CustomExpression && modelAdapter.isCustom(dataType) ||
+					expression instanceof DateExpression && modelAdapter.isDate(dataType) ||
+					expression instanceof DecimalExpression && modelAdapter.isDecimal(dataType) ||
+					expression instanceof EnumerationExpression && modelAdapter.isEnumeration(dataType) ||
+					expression instanceof IntegerExpression && modelAdapter.isNumeric(dataType) ||
+					expression instanceof StringExpression && modelAdapter.isString(dataType) ||
+					expression instanceof TimestampExpression && modelAdapter.isTimestamp(dataType);
+			if (!valid) {
+				errors.add(String.format("Bad expression type (%s expected)", modelAdapter.getName(dataType).orElse(null)));
+			}
 			return errors;
 		}
 
-		private void validatePrimitiveType(Function<Primitive, Boolean> function,
-				Class<? extends Expression> expressionType, List<String> errors) {
-			if (function.apply(dataType)) {
-				if (!(expressionType.isInstance(expression))) {
-					errors.add(String.format("Bad expression type (%s expected)", expressionType.getSimpleName()));
+	}
+	
+	private class ReferenceTypeValidator {
+
+		private Expression expression;
+		private ReferenceTypedElement rte;
+		private EsmModelAdapter modelAdapter;
+
+		public ReferenceTypeValidator(Expression expression, ReferenceTypedElement rte, EsmModelAdapter modelAdapter) {
+			this.expression = expression;
+			this.rte = rte;
+			this.modelAdapter = modelAdapter;
+		}
+
+		public List<String> validateType() {
+			List<String> errors = new ArrayList<>();
+			if (expression instanceof ReferenceExpression) {
+				hu.blackbelt.judo.meta.esm.structure.Class target = rte.getTarget();
+				int upper = rte.getUpper();
+				if (upper != 1) {
+					if (!(expression instanceof CollectionExpression)) {
+						errors.add("Expression is not a collection expression");
+					} else {
+						Object objectType = ((CollectionExpression) expression).getObjectType(modelAdapter);
+						validateType(errors, target, objectType);
+					}
+				} else {
+					if (!(expression instanceof ObjectExpression)) {
+						errors.add("Expression is not an object expression");
+					} else {
+						Object objectType = ((ObjectExpression) expression).getObjectType(modelAdapter);
+						validateType(errors, target, objectType);
+					}
 				}
+			} else {
+				errors.add("Expression is not a reference expression");
+			}
+			return errors;
+		}
+
+		private void validateType(List<String> errors, hu.blackbelt.judo.meta.esm.structure.Class target,
+				Object objectType) {
+			if (objectType instanceof hu.blackbelt.judo.meta.esm.structure.Class) {
+				hu.blackbelt.judo.meta.esm.structure.Class objectClass = (hu.blackbelt.judo.meta.esm.structure.Class) objectType;
+				Collection<? extends Class> superTypes = modelAdapter.getSuperTypes(objectClass);
+				String targetFqName = modelAdapter.getFqName(target);
+				String objectFqName = modelAdapter.getFqName(objectType);							
+				if (!objectClass.equals(target) && !superTypes.contains(target)) {
+					errors.add(String.format("%s expected, got %s", targetFqName, objectFqName));
+				}
+			} else {
+				errors.add("Object is not a Class");
 			}
 		}
 
 	}
+
+
 
 }

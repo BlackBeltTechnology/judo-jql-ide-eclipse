@@ -1,13 +1,7 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.validation;
 
-import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
-import hu.blackbelt.epsilon.runtime.execution.contexts.EvlExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.exceptions.EvlScriptExecutionException;
-import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionException;
-import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
-import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
-import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
+import static java.util.Arrays.asList;
+import static java.util.Collections.emptyList;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -17,10 +11,14 @@ import java.util.Map;
 
 import org.eclipse.epsilon.common.util.UriUtil;
 
-
-import static java.util.Arrays.asList;
-import static java.util.Collections.emptyList;
-import static java.util.Collections.singletonMap;
+import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.contexts.EvlExecutionContext;
+import hu.blackbelt.epsilon.runtime.execution.exceptions.EvlScriptExecutionException;
+import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionException;
+import hu.blackbelt.epsilon.runtime.execution.model.emf.WrappedEmfModelContext;
+import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
+import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 
 public class EsmEpsilonJqlValidator {
 
@@ -36,7 +34,7 @@ public class EsmEpsilonJqlValidator {
                                    Collection<String> expectedErrors,
                                    Collection<String> expectedWarnings) throws ScriptExecutionException, URISyntaxException, EsmModel.EsmValidationException {
 
-    	Map<String, Object> injected = new HashMap();
+    	Map<String, Object> injected = new HashMap<>();
     	injected.put("esmUtils", new EsmUtils());
     	injected.put("jqlValidator", new JqlEvlValidator());
     	

@@ -40,7 +40,7 @@ public class ExpressionBuilderProvider {
 				Constructor<? extends EsmModelAdapter> constructor = modelAdapterClass.getConstructor(ResourceSet.class, ResourceSet.class);
 				modelAdapter = constructor.newInstance(esmResourceSet, esmResourceSet);
 			} catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-				new RuntimeException(e);
+				throw new RuntimeException(e);
 			}
 			expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
 			expressionBuilder.setResolveDerived(resolveDerived);
