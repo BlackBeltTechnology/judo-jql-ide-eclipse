@@ -18,6 +18,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.type.EnumerationType;
+import hu.blackbelt.judo.meta.esm.type.Primitive;
 import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
 import hu.blackbelt.judo.meta.expression.variable.Variable;
@@ -29,7 +30,7 @@ import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
 public class QualifiedNameElementProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
 
-	private static final List<Class<? extends NamespaceElement>> DEFAULT_NAMESPACE_ELEMENTS = Arrays.asList(Package.class, EntityType.class, TransferObjectType.class, EnumerationType.class);
+	private static final List<Class<? extends NamespaceElement>> DEFAULT_NAMESPACE_ELEMENTS = Arrays.asList(Package.class, EntityType.class, TransferObjectType.class, EnumerationType.class, Primitive.class);
 
 	public QualifiedNameElementProposalProvider(EObject model, ExpressionProposalProviderContext context) {
 		super(model, context);

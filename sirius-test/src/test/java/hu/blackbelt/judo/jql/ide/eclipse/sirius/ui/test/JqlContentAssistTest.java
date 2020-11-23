@@ -5,32 +5,21 @@ import com.google.inject.Provider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport.InteractiveDialog;
-import hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.SiriusJqlDslValidator;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.PackageBuilder;
-import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder;
 import hu.blackbelt.judo.meta.esm.structure.DataFeature;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.GeneralizationBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.EnumerationType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder;
-import hu.blackbelt.judo.meta.esm.type.util.builder.EnumerationMemberBuilder;
-import hu.blackbelt.judo.meta.esm.type.util.builder.EnumerationTypeBuilder;
-import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.BiFunction;
+import hu.blackbelt.judo.meta.esm.type.TimestampType;
+import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.jface.text.contentassist.ICompletionProposal;
@@ -46,6 +35,12 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.BiFunction;
 
 @ExtendWith(InjectionExtension.class)
 @InjectWith(JqlSiriusUiInjectorProvider.class)
@@ -71,13 +66,14 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
     private Model testModel() { 
     	BooleanType booleanType = BooleanTypeBuilder.create().withName("Boolean").build();
     	StringType stringType = StringTypeBuilder.create().withName("String").build();
+    	TimestampType timestampType = TimestampTypeBuilder.create().withName("Timestamp").build();
     	EnumerationType countryType = EnumerationTypeBuilder.create()
     		.withName("Country")
     		.withMembers(EnumerationMemberBuilder.create().withName("HU").withOrdinal(1).build(),
     				EnumerationMemberBuilder.create().withName("RO").withOrdinal(3).build())
     		.build();
     	Package types = PackageBuilder.create().withName("types")
-    			.withElements(booleanType, stringType, countryType).build();
+    			.withElements(booleanType, stringType, countryType, timestampType).build();
     	EntityType e1 = EntityTypeBuilder.create().withName("E1")
 			.withAttributes(
 					DataMemberBuilder.create().withName("boolean1").withDataType(booleanType).build(),

@@ -1,18 +1,16 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist;
 
+import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
+import hu.blackbelt.judo.meta.esm.type.Primitive;
+import hu.blackbelt.judo.meta.expression.*;
+
 import java.util.Arrays;
 import java.util.List;
 
-import hu.blackbelt.judo.meta.expression.CollectionExpression;
-import hu.blackbelt.judo.meta.expression.NumericExpression;
-import hu.blackbelt.judo.meta.expression.ObjectExpression;
-import hu.blackbelt.judo.meta.expression.OrderedCollectionExpression;
-import hu.blackbelt.judo.meta.expression.StringExpression;
-
 public class ExpressionFunctionProposals extends AbstractFunctionProposals {
 
-	public ExpressionFunctionProposals() {
-		addProposal("LENGTH", "length()", "length()", StringExpression.class, "Returns the length of the string in characters",
+    public ExpressionFunctionProposals(ExpressionProposalProviderContext context) {
+        addProposal("LENGTH", "length()", "length()", StringExpression.class, "Returns the length of the string in characters",
 				"Numeric");
 		addProposal("FIRST", "first(|)", "first(<i>n</i>)", StringExpression.class,
 				"Returns the first <i>n</i> characters of the original string, or the original string if its size is less than <i>n</i>.",
@@ -108,7 +106,21 @@ public class ExpressionFunctionProposals extends AbstractFunctionProposals {
 				"Returns true if the collection is empty",
 				"Boolean");
 
+		addProposal("GETVARIABLE", "getVariable(|)", "getVariable('<i>category</i>', '<i>key</i>')", TypeNameExpression.class,
+		        "Evaluates to an external variable value. Category and key must be constants, e.g. <pre><b>model::types::Timestamp!getVariable('ENVIRONMENT', 'HOME')</b></pre>.",
+		        "Primitive");
 		;
+		
+	      addProposal("NOW", "now()", "now()", TypeNameExpression.class,
+	                "Evaluates to an external variable value. Category and key must be constants, e.g. <pre><b>model::types::Timestamp!getVariable('ENVIRONMENT', 'HOME')</b></pre>.",
+	                "Primitive", expression -> {
+	                    TypeNameExpression typeNameExpression = (TypeNameExpression) expression;
+	                    NamespaceElement namespaceElement = context.getExpressionModelAdapter().get(typeNameExpression).get();
+	                    return context.getExpressionModelAdapter().isPrimitiveType(namespaceElement) &&
+	                            (context.getExpressionModelAdapter().isTimestamp((Primitive) namespaceElement) ||
+	                                    context.getExpressionModelAdapter().isDate((Primitive) namespaceElement));
+	                });
+	        ;
 
 	}
 

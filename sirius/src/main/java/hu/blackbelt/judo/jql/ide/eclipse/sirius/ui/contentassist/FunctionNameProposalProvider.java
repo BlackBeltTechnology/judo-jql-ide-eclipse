@@ -27,7 +27,7 @@ public class FunctionNameProposalProvider extends AbstractProposalProvider<Expre
 	}
 
 	private void addProposals(List<Proposal> proposals, FunctionCall functionCall) {
-		proposals.addAll(new FunctionProposalCollector().getProposals(context, functionCall));
+		proposals.addAll(new FunctionProposalCollector(context).getProposals(functionCall));
 	}
 	
 }

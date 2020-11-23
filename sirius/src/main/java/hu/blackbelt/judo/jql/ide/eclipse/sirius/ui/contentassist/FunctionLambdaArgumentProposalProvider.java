@@ -10,12 +10,13 @@ import hu.blackbelt.judo.meta.jql.jqldsl.JqlFunction;
 
 public class FunctionLambdaArgumentProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
 
-	private ExpressionFunctionProposals expressionFunctionProposals = new ExpressionFunctionProposals();
+	private ExpressionFunctionProposals expressionFunctionProposals;
 	
 	public List<String> lambdaFuctions = Arrays.asList("sort", "min");
 
 	public FunctionLambdaArgumentProposalProvider(EObject model, ExpressionProposalProviderContext context) {
 		super(model, context);
+		expressionFunctionProposals = new ExpressionFunctionProposals(context);
 	}
 
 	@Override
