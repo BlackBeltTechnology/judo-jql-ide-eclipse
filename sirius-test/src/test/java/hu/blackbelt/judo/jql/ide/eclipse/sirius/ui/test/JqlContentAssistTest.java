@@ -5,6 +5,8 @@ import com.google.inject.Provider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport.InteractiveDialog;
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
+import hu.blackbelt.judo.meta.esm.accesspoint.util.builder.ActorTypeBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamedElement;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
@@ -12,9 +14,11 @@ import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.PackageBuilder;
 import hu.blackbelt.judo.meta.esm.structure.DataFeature;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.GeneralizationBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.EnumerationType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
@@ -83,9 +87,15 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
     			.withAttributes(DataMemberBuilder.create().withName("boolean2").withDataType(booleanType).build()).build();
     	EntityType e1Child = EntityTypeBuilder.create().withName("Child")
     			.withGeneralizations(GeneralizationBuilder.create().withTarget(e1)).build();
-    	Package package1 = PackageBuilder.create().withName("package1").withElements(
-    			PackageBuilder.create().withName("package1_a").withElements(e1, e2, e1Child).build()).build();
-    	Package package2 = PackageBuilder.create().withName("package2").build();
+    	
+    	EntityType principalEntity = EntityTypeBuilder.create().withName("PrincipalEntity").build();
+    	TransferObjectType principalTo = TransferObjectTypeBuilder.create().withName("MTO1").withMappedEntity(principalEntity).build();
+    	ActorType actor =  ActorTypeBuilder.create().withName("Actor").withPrincipal(principalTo).build();
+
+        Package package1 = PackageBuilder.create().withName("package1").withElements(
+                PackageBuilder.create().withName("package1_a").withElements(e1, e2, e1Child, principalEntity, principalTo, actor).build()).build();
+        Package package2 = PackageBuilder.create().withName("package2").build();
+
     	Model model = ModelBuilder.create().withName("demo").withElements(types, package1, package2).build();
     	return model;
     }

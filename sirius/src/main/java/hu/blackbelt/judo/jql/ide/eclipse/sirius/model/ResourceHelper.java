@@ -10,6 +10,7 @@ import org.eclipse.emf.ecore.xml.type.SimpleAnyType;
 import org.eclipse.emf.ecore.xml.type.XMLTypeFactory;
 import org.eclipse.xtext.resource.IResourceFactory;
 
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 
@@ -32,6 +33,8 @@ public class ResourceHelper {
 		EObject eContainer = currentProperty.eContainer();
 		if (eContainer instanceof TransferObjectType) {
 			return (TransferObjectType) eContainer;
+		} else if (eContainer instanceof ActorType) {
+			return ((ActorType)eContainer).getPrincipal();
 		} else {
 			return null;
 		}
@@ -42,7 +45,7 @@ public class ResourceHelper {
 	}
 
 	public static EntityType getMappedEntityType(TransferObjectType currentTo) {
-		if (currentTo.getMapping() != null && currentTo.getMapping().getTarget() != null
+		if (currentTo != null && currentTo.getMapping() != null && currentTo.getMapping().getTarget() != null
 				&& currentTo.getMapping().getTarget() instanceof EntityType) {
 			return (EntityType) currentTo.getMapping().getTarget();
 		} else if (currentTo instanceof EntityType) {
