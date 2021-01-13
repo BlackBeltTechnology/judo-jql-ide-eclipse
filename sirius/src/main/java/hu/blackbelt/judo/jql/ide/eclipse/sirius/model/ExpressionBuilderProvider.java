@@ -24,8 +24,6 @@ public class ExpressionBuilderProvider {
 
 	protected EsmModelAdapter modelAdapter;
 
-	private TypeName typeName;
-
 	public ExpressionBuilderProvider(EObject currentEntity, boolean resolveDerived) {
 		this(currentEntity, EsmModelAdapter.class, resolveDerived);
 	}
@@ -44,7 +42,6 @@ public class ExpressionBuilderProvider {
 			}
 			expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
 			expressionBuilder.setResolveDerived(resolveDerived);
-			typeName = modelAdapter.buildTypeName((NamespaceElement) currentTransferObject).get();
 		}
 	}
 	
@@ -65,8 +62,8 @@ public class ExpressionBuilderProvider {
 		return modelAdapter;
 	}
 	
-	public TypeName getTypeName() {
-		return typeName;
+	public TypeName getTypeName(NamespaceElement namespaceElement) {
+		return modelAdapter.buildTypeName(namespaceElement).get();
 	}
 	
 }

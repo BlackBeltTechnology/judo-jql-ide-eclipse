@@ -31,11 +31,15 @@ import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
 
 public class JqlExpressionBuildingValidator {
 
+	private ExpressionBuilderProvider builderProvider;
+
 	public List<JqlExpressionBuildingError> collectExpressionBuildingErrors(JqlExpression jqlExpression, EntityType currentEntity,
 			EObject currentProperty, boolean resolveDerived) {
 		List<JqlExpressionBuildingError> errors = new ArrayList<>();
 		try {
-			ExpressionBuilderProvider builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);
+			if (builderProvider == null) {
+				builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);				
+			}
 			Expression expression = builderProvider.createExpression(currentEntity, jqlExpression);
 			List<String> typeValidationErrors = new ArrayList<>();
 			if (currentProperty instanceof PrimitiveTypedElement) {
