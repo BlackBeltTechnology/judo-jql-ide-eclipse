@@ -87,4 +87,7 @@ public class SiriusJqlDslProposalProvider extends AbstractJqlDslProposalProvider
 		return imageHelper;
 	}
 
+	public void refreshModel() {
+		this.context = null;
+	}
 }

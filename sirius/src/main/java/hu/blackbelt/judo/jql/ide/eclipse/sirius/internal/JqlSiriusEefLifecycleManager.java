@@ -99,15 +99,14 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	private void commit(String text) {
 		editingContextAdapter.performModelChange(() -> {
-			String operationText = controller.getDescription().getCustomExpressions().stream()
+			String expressionText = controller.getDescription().getCustomExpressions().stream()
 				.filter(exp -> SET_VALUE.equals(exp.getIdentifier()))
 				.findAny()
 				.map(exp -> exp.getCustomExpression()).get();
-				String editExpression = operationText;
 				Map<String, Object> variables = new LinkedHashMap<>();
 				variables.putAll(variableManager.getVariables());
 				variables.put(EEFExpressionUtils.EEFText.NEW_VALUE, text);
-				EvalFactory.of(this.interpreter, variables).call(editExpression);
+				EvalFactory.of(this.interpreter, variables).call(expressionText);
 			});
 	}
 

@@ -24,7 +24,7 @@ public class JqlSiriusEefLifecycleManagerProvider implements IEEFLifecycleManage
 				&& isExpressionIdentifier(controlDescription.getIdentifier());
 	}
 	
-	private boolean isExpressionIdentifier(String identifier) {
+	public static boolean isExpressionIdentifier(String identifier) {
 		return EXPRESSION_WIDGET_IDS.stream().anyMatch(id -> identifier.toLowerCase().endsWith(id.toLowerCase()));
 	}
 

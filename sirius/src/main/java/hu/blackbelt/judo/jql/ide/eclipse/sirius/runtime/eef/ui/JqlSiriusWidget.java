@@ -1,6 +1,9 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.transaction.ResourceSetListener;
+import org.eclipse.emf.transaction.TransactionalEditingDomain;
+import org.eclipse.emf.transaction.util.TransactionUtil;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.text.IDocumentExtension4;
 import org.eclipse.swt.SWT;
@@ -36,11 +39,12 @@ public class JqlSiriusWidget {
 
 	private Composite parent;
 
+	private JqlSiriusResourceListener jqlSiriusResourceListener;
+
 	public JqlSiriusWidget(EObject currentProperty, Composite parent, Injector injector) {
 		this.currentProperty = currentProperty;
 		this.parent = parent;
 		this.injector = injector;
-
 		injector.injectMembers(this);		
 		createEditor();
 	}
@@ -73,6 +77,7 @@ public class JqlSiriusWidget {
 		if (editor == null) {
 			editedResourceProvider = new JqlSiriusEditedResourceProvider(currentProperty, injector);
 			editor = embeddedEditorFactory.newEditor(this.editedResourceProvider).withParent(parent);
+			jqlSiriusResourceListener = new JqlSiriusResourceListener(injector, editor, editedResourceProvider);
 			StyledText textWidget = editor.getViewer().getTextWidget();
 			GridData gridData = new GridData(SWT.FILL, SWT.BEGINNING, true, true);
 			gridData.heightHint = lineCount * textWidget.getLineHeight();
@@ -81,6 +86,8 @@ public class JqlSiriusWidget {
 			textWidget.setLayoutData(gridData);
 			textWidget.setFont(JFaceResources.getTextFont());
 			editorAccess = editor.createPartialEditor(true);
+			TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentProperty);
+			domain.addResourceSetListener(jqlSiriusResourceListener);
 		}
 	}
 	
@@ -106,6 +113,11 @@ public class JqlSiriusWidget {
 		if (textWidget != null) {
 			textWidget.dispose();
 		}
+		if (jqlSiriusResourceListener != null) {
+			TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentProperty);
+			domain.removeResourceSetListener(jqlSiriusResourceListener);
+		}
+
 	}
 
 }
