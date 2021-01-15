@@ -15,7 +15,7 @@ import hu.blackbelt.judo.meta.jql.validation.JqlDslValidator;
 public class SiriusJqlDslValidator extends JqlDslValidator {
 
 	private JqlExpressionBuildingValidator jqlExpressionBuildingValidator = new JqlExpressionBuildingValidator();
-
+	
 	@Check
 	public void collectExpressionBuildingErrors(JqlExpression jqlExpression) {
 		if (jqlExpression.eContainer() == null) {
@@ -32,6 +32,10 @@ public class SiriusJqlDslValidator extends JqlDslValidator {
 				error(e.getMessage(), jqlExpression, null);
 			}
 		}
+	}
+	
+	public void refreshModel() {
+		jqlExpressionBuildingValidator = new JqlExpressionBuildingValidator();
 	}
 
 }
