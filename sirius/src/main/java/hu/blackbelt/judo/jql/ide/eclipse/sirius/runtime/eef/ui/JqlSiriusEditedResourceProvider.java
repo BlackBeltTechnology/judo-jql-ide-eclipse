@@ -120,4 +120,8 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 		return command;		
 	}
 
+	public EObject getCurrentProperty() {
+		return currentProperty;
+	}
+
 }

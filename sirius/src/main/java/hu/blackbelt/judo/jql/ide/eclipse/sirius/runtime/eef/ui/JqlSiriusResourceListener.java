@@ -9,6 +9,7 @@ import org.eclipse.emf.transaction.NotificationFilter;
 import org.eclipse.emf.transaction.ResourceSetChangeEvent;
 import org.eclipse.emf.transaction.ResourceSetListener;
 import org.eclipse.emf.transaction.RollbackException;
+import org.eclipse.emf.transaction.TransactionalEditingDomain;
 import org.eclipse.xtext.ui.editor.contentassist.IContentProposalProvider;
 import org.eclipse.xtext.ui.editor.embedded.EmbeddedEditor;
 
@@ -75,7 +76,13 @@ public class JqlSiriusResourceListener implements ResourceSetListener {
 	public Command transactionAboutToCommit(ResourceSetChangeEvent event) throws RollbackException {
 		boolean isRootTransaction = event.getTransaction().getParent() == null;
 		if (isRootTransaction) {
-			return editedResourceProvider.refreshModel();	
+			for (Notification notification : event.getNotifications()) {
+				if (notification.getEventType() == Notification.REMOVE && editedResourceProvider.getCurrentProperty().equals(notification.getOldValue())) {
+					event.getEditingDomain().removeResourceSetListener(this);
+					return null;
+				}
+			}
+			return editedResourceProvider.refreshModel();
 		} else {
 			return null;
 		}		

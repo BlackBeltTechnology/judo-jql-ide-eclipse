@@ -115,7 +115,9 @@ public class JqlSiriusWidget {
 		}
 		if (jqlSiriusResourceListener != null) {
 			TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentProperty);
-			domain.removeResourceSetListener(jqlSiriusResourceListener);
+			if (domain != null) {
+				domain.removeResourceSetListener(jqlSiriusResourceListener);				
+			}
 		}
 
 	}
