@@ -24,13 +24,13 @@ public class ExpressionBuilderProvider {
 
 	protected EsmModelAdapter modelAdapter;
 
-	public ExpressionBuilderProvider(EObject currentEntity, boolean resolveDerived) {
-		this(currentEntity, EsmModelAdapter.class, resolveDerived);
+	public ExpressionBuilderProvider(EObject currentModelElement, boolean resolveDerived) {
+		this(currentModelElement, EsmModelAdapter.class, resolveDerived);
 	}
 	
-	public ExpressionBuilderProvider(EObject currentTransferObject, Class<? extends EsmModelAdapter> modelAdapterClass, boolean resolveDerived) {
+	public ExpressionBuilderProvider(EObject currentModelElement, Class<? extends EsmModelAdapter> modelAdapterClass, boolean resolveDerived) {
 		if (modelAdapter == null) {
-			ResourceSet esmResourceSet = currentTransferObject.eResource().getResourceSet();
+			ResourceSet esmResourceSet = currentModelElement.eResource().getResourceSet();
 			ExpressionModelResourceSupport expressionModelResourceSupport = ExpressionModelResourceSupport
 					.expressionModelResourceSupportBuilder().uri(URI.createURI("urn:sirius.judo-meta-expression"))
 					.build();

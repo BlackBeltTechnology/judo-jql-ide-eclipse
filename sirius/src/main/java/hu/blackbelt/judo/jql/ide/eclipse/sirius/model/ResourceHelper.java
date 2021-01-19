@@ -30,13 +30,17 @@ public class ResourceHelper {
 	}
 
 	public static TransferObjectType getCurrentTransferObject(EObject currentProperty) {
-		EObject eContainer = currentProperty.eContainer();
-		if (eContainer instanceof TransferObjectType) {
-			return (TransferObjectType) eContainer;
-		} else if (eContainer instanceof ActorType) {
-			return ((ActorType)eContainer).getPrincipal();
+		if (currentProperty instanceof ActorType) {			
+			return ((ActorType)currentProperty).getPrincipal();
 		} else {
-			return null;
+			EObject eContainer = currentProperty.eContainer();
+			if (eContainer instanceof TransferObjectType) {
+				return (TransferObjectType) eContainer;
+			} else if (eContainer instanceof ActorType) {
+				return ((ActorType)eContainer).getPrincipal();
+			} else {
+				return null;
+			}
 		}
 	}
 

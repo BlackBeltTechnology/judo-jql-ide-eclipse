@@ -41,7 +41,7 @@ public abstract class AbstractProposalProviderContext {
 		currentProperty = findCurrentProperty(contentAssistContext);
 		currentTransferObject = ResourceHelper.getCurrentTransferObject(currentProperty);
 		currentSelf = ResourceHelper.getMappedEntityType(currentTransferObject);
-		EObject esmModel = currentTransferObject;
+		EObject esmModel = currentProperty;
 		while (!(esmModel.eContainer() == null || esmModel instanceof Model)) {
 			esmModel = esmModel.eContainer();
 		}

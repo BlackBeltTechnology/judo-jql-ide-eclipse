@@ -41,7 +41,7 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 		super(contentAssistContext);
 		try {
 			expressionBuilderProvider = expressionBuilderProviderClass.getConstructor(EObject.class, Boolean.TYPE)
-					.newInstance(getCurrentTransferObjectType(), false);
+					.newInstance(getEsmModel(), false);
 		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException
 				| NoSuchMethodException | SecurityException e) {
 			throw new RuntimeException(e);
