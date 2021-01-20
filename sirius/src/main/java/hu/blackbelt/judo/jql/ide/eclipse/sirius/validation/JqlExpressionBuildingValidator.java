@@ -2,12 +2,14 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.validation;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
+import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
@@ -35,26 +37,32 @@ public class JqlExpressionBuildingValidator {
 
 	private ExpressionBuilderProvider builderProvider;
 
-	public List<JqlExpressionBuildingError> collectExpressionBuildingErrors(JqlExpression jqlExpression, EntityType currentEntity,
-			EObject currentProperty, boolean resolveDerived) {
+	public List<JqlExpressionBuildingError> collectExpressionBuildingErrors(JqlExpression jqlExpression,
+			EntityType currentEntity, EObject currentProperty, boolean resolveDerived) {
 		List<JqlExpressionBuildingError> errors = new ArrayList<>();
 		try {
 			if (builderProvider == null) {
-				builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);				
+				builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);
 			}
 			Expression expression = builderProvider.createExpression(currentEntity, jqlExpression);
 			List<String> typeValidationErrors = new ArrayList<>();
 			if (currentProperty instanceof PrimitiveTypedElement) {
 				Primitive dataType = ((PrimitiveTypedElement) currentProperty).getDataType();
-				 typeValidationErrors = new PrimitiveTypeValidator(expression, dataType,
+				typeValidationErrors = new PrimitiveTypeValidator(expression, dataType,
 						builderProvider.getModelAdapter()).validateTypes();
 			} else if (currentProperty instanceof ReferenceTypedElement) {
 				ReferenceTypedElement rte = (ReferenceTypedElement) currentProperty;
-				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter()).validateType();
+				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter())
+						.validateType();
+			} else if (currentProperty instanceof ActorType) {
+				// at the moment only isActiveExpression is supported, so it is assumed
+				if (!(expression instanceof LogicalExpression)) {
+					typeValidationErrors = Collections.singletonList("Boolean expression expected");
+				}
 			}
 			for (String typeValidationError : typeValidationErrors) {
 				errors.add(new JqlExpressionBuildingError(typeValidationError, jqlExpression));
-			}							
+			}
 		} catch (JqlExpressionBuildException e) {
 			errors.addAll(e.getErrors());
 		}
@@ -74,23 +82,23 @@ public class JqlExpressionBuildingValidator {
 
 		public List<String> validateTypes() {
 			List<String> errors = new ArrayList<>();
-			boolean valid =
-					expression instanceof LogicalExpression && modelAdapter.isBoolean(dataType) ||
-					expression instanceof CustomExpression && modelAdapter.isCustom(dataType) ||
-					expression instanceof DateExpression && modelAdapter.isDate(dataType) ||
-					expression instanceof DecimalExpression && modelAdapter.isDecimal(dataType) ||
-					expression instanceof EnumerationExpression && modelAdapter.isEnumeration(dataType) ||
-					expression instanceof IntegerExpression && modelAdapter.isNumeric(dataType) ||
-					expression instanceof StringExpression && modelAdapter.isString(dataType) ||
-					expression instanceof TimestampExpression && modelAdapter.isTimestamp(dataType);
+			boolean valid = expression instanceof LogicalExpression && modelAdapter.isBoolean(dataType)
+					|| expression instanceof CustomExpression && modelAdapter.isCustom(dataType)
+					|| expression instanceof DateExpression && modelAdapter.isDate(dataType)
+					|| expression instanceof DecimalExpression && modelAdapter.isDecimal(dataType)
+					|| expression instanceof EnumerationExpression && modelAdapter.isEnumeration(dataType)
+					|| expression instanceof IntegerExpression && modelAdapter.isNumeric(dataType)
+					|| expression instanceof StringExpression && modelAdapter.isString(dataType)
+					|| expression instanceof TimestampExpression && modelAdapter.isTimestamp(dataType);
 			if (!valid) {
-				errors.add(String.format("Bad expression type (%s expected)", modelAdapter.getName(dataType).orElse(null)));
+				errors.add(String.format("Bad expression type (%s expected)",
+						modelAdapter.getName(dataType).orElse(null)));
 			}
 			return errors;
 		}
 
 	}
-	
+
 	private class ReferenceTypeValidator {
 
 		private Expression expression;
@@ -138,7 +146,7 @@ public class JqlExpressionBuildingValidator {
 				hu.blackbelt.judo.meta.esm.structure.Class objectClass = (hu.blackbelt.judo.meta.esm.structure.Class) objectType;
 				Collection<? extends Class> superTypes = modelAdapter.getSuperTypes(objectClass);
 				String targetFqName = modelAdapter.getFqName(target);
-				String objectFqName = modelAdapter.getFqName(objectType);							
+				String objectFqName = modelAdapter.getFqName(objectType);
 				if (!objectClass.equals(target) && !superTypes.contains(target)) {
 					errors.add(String.format("%s expected, got %s", targetFqName, objectFqName));
 				}
@@ -148,7 +156,5 @@ public class JqlExpressionBuildingValidator {
 		}
 
 	}
-
-
 
 }
