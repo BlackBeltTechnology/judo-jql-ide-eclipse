@@ -32,7 +32,6 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	private static final String SET_VALUE = "setValue";
 	private final Logger log = Logger.getLogger(JqlSiriusEefLifecycleManager.class.getName());
-	private Injector injector;
 
 	private EEFCustomWidgetDescription description;
 	private JqlSiriusController controller;
@@ -46,7 +45,6 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 		super(variableManager, interpreter, editingContextAdapter);
 		this.currentProperty = (EObject) variableManager.getVariables().get("self");
 		this.description = controlDescription;
-		this.injector = new JqlSiriusLanguageInjector().getInjector();
 	}
 
 	@Override
@@ -61,7 +59,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	@Override
 	protected void createMainControl(Composite parent, IEEFFormContainer formContainer) {
-		widget = new JqlSiriusWidget(currentProperty, parent, injector);
+		widget = new JqlSiriusWidget(currentProperty, parent, new JqlSiriusLanguageInjector().getInjector());
 		controller = new JqlSiriusController(description, variableManager, interpreter, editingContextAdapter);
 	}
 

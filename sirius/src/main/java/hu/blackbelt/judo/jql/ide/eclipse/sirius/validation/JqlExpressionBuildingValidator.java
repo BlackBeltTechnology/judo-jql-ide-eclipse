@@ -7,10 +7,12 @@ import java.util.List;
 import org.eclipse.emf.ecore.EObject;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.type.Primitive;
 import hu.blackbelt.judo.meta.expression.CollectionExpression;
 import hu.blackbelt.judo.meta.expression.CustomExpression;
@@ -105,6 +107,9 @@ public class JqlExpressionBuildingValidator {
 			List<String> errors = new ArrayList<>();
 			if (expression instanceof ReferenceExpression) {
 				hu.blackbelt.judo.meta.esm.structure.Class target = rte.getTarget();
+				if (target instanceof TransferObjectType) {
+					target = ResourceHelper.getMappedEntityType((TransferObjectType) target).getMappedEntity();
+				}
 				int upper = rte.getUpper();
 				if (upper != 1) {
 					if (!(expression instanceof CollectionExpression)) {

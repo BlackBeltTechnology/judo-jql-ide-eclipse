@@ -1,8 +1,11 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.validation;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.xtext.validation.Check;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
@@ -14,7 +17,10 @@ import hu.blackbelt.judo.meta.jql.validation.JqlDslValidator;
 
 public class SiriusJqlDslValidator extends JqlDslValidator {
 
-	private JqlExpressionBuildingValidator jqlExpressionBuildingValidator = new JqlExpressionBuildingValidator();
+	private Map<Resource, JqlExpressionBuildingValidator> validators = new ConcurrentHashMap<>();
+	
+	public SiriusJqlDslValidator() {
+	}
 	
 	@Check
 	public void collectExpressionBuildingErrors(JqlExpression jqlExpression) {
@@ -23,6 +29,10 @@ public class SiriusJqlDslValidator extends JqlDslValidator {
 				TransferObjectType currentTransferObject = ResourceHelper.getSyntheticCurrentTransferObject(jqlExpression.eResource().getResourceSet());
 				EntityType currentEntity = ResourceHelper.getMappedEntityType(currentTransferObject);
 				EObject currentProperty = ResourceHelper.getCurrentProperty(jqlExpression.eResource().getResourceSet());
+				if (!validators.containsKey(jqlExpression.eResource())) {
+					validators.put(jqlExpression.eResource(), new JqlExpressionBuildingValidator());
+				}
+				JqlExpressionBuildingValidator jqlExpressionBuildingValidator = validators.get(jqlExpression.eResource());
 				List<JqlExpressionBuildingError> errors = jqlExpressionBuildingValidator
 						.collectExpressionBuildingErrors(jqlExpression, currentEntity, currentProperty, false);
 				for (JqlExpressionBuildingError error : errors) {
@@ -35,7 +45,7 @@ public class SiriusJqlDslValidator extends JqlDslValidator {
 	}
 	
 	public void refreshModel() {
-		jqlExpressionBuildingValidator = new JqlExpressionBuildingValidator();
+		validators.clear();
 	}
 
 }
