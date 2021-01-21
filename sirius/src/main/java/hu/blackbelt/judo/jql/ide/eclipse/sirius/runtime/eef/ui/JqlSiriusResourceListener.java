@@ -42,8 +42,9 @@ public class JqlSiriusResourceListener implements ResourceSetListener {
 				// don't match events coming from editing the expression text boxes
 				boolean result = !Optional.of(notification).filter(n -> n.getFeature() instanceof EAttribute)
 						.map(n -> (EAttribute) n.getFeature())
-						.filter(a -> JqlSiriusEefLifecycleManagerProvider.isExpressionIdentifier(a.getName())).isPresent();
-				return !notification.isTouch() && result ;
+						.filter(a -> JqlSiriusEefLifecycleManagerProvider.isExpressionIdentifier(a.getName()))
+						.isPresent();
+				return !notification.isTouch() && result;
 			}
 
 		};
@@ -68,7 +69,7 @@ public class JqlSiriusResourceListener implements ResourceSetListener {
 	public void resourceSetChanged(ResourceSetChangeEvent event) {
 		((SiriusJqlDslValidator) injector.getInstance(JqlDslValidator.class)).refreshModel();
 		((SiriusJqlDslProposalProvider) injector.getInstance(IContentProposalProvider.class)).refreshModel();
-		
+
 		editor.getDocument().getValidationJob().schedule();
 	}
 
@@ -77,7 +78,8 @@ public class JqlSiriusResourceListener implements ResourceSetListener {
 		boolean isRootTransaction = event.getTransaction().getParent() == null;
 		if (isRootTransaction) {
 			for (Notification notification : event.getNotifications()) {
-				if (notification.getEventType() == Notification.REMOVE && editedResourceProvider.getCurrentProperty().equals(notification.getOldValue())) {
+				if (notification.getEventType() == Notification.REMOVE
+						&& editedResourceProvider.getCurrentProperty().equals(notification.getOldValue())) {
 					event.getEditingDomain().removeResourceSetListener(this);
 					return null;
 				}
@@ -85,7 +87,7 @@ public class JqlSiriusResourceListener implements ResourceSetListener {
 			return editedResourceProvider.refreshModel();
 		} else {
 			return null;
-		}		
+		}
 	}
 
 }

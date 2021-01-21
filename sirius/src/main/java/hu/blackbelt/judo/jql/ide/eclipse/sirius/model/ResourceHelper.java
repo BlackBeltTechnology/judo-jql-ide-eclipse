@@ -16,12 +16,12 @@ import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 
 public class ResourceHelper {
 
+	private static final String CUSTOM_RESOURCE_POSTFIX = "_synthetic";
+
 	public static EObject getCurrentProperty(ResourceSet resourceSet) {
 		EObject modelRoot = getModel(resourceSet);
-		Resource pathResource = resourceSet.getResource(URI.createURI("path_synthetic"), false);
-		EObject wrapper = pathResource.getEObject("/");
-		String path = (String) wrapper.eGet(wrapper.eClass().getEStructuralFeature("value"));
-		return EcoreUtil.getEObject(modelRoot, path);
+		String pathValue = (String) getCustomResourceValue(resourceSet, "path");
+		return EcoreUtil.getEObject(modelRoot, pathValue);
 	}
 
 	public static EObject getModel(ResourceSet resourceSet) {
@@ -61,12 +61,30 @@ public class ResourceHelper {
 	public static Resource createCurrentElementPathResource(EObject model, EObject currentElementInModel,
 			IResourceFactory resourceFactory) {
 		String fragmentPath = EcoreUtil.getRelativeURIFragmentPath(model, currentElementInModel);
+		return createCustomResource("path", fragmentPath, resourceFactory);
+	}
+	
+	public static Resource createCustomResource(String key, Object value, IResourceFactory resourceFactory) {
 		SimpleAnyType wrapper = XMLTypeFactory.eINSTANCE.createSimpleAnyType();
-		wrapper.setInstanceType(EcorePackage.eINSTANCE.getEString());
-		wrapper.setValue(fragmentPath);
-		Resource selfPathResource = resourceFactory.createResource(URI.createURI("path_synthetic"));
-		selfPathResource.getContents().add(wrapper);
-		return selfPathResource;
+		if (value instanceof String) {
+			wrapper.setInstanceType(EcorePackage.eINSTANCE.getEString());
+		} else if (value instanceof Integer) {
+			wrapper.setInstanceType(EcorePackage.eINSTANCE.getEIntegerObject());
+		}
+		wrapper.setValue(value);
+		Resource customResource = resourceFactory.createResource(URI.createURI(key + CUSTOM_RESOURCE_POSTFIX));		
+		customResource.getContents().add(wrapper);
+		return customResource;
+	}
+	
+	public static Object getCustomResourceValue(ResourceSet resourceSet, String key) {
+		Resource customResource = resourceSet.getResource(URI.createURI(key + CUSTOM_RESOURCE_POSTFIX), false);
+		if (customResource != null) {
+			EObject wrapper = customResource.getEObject("/");
+			return wrapper.eGet(wrapper.eClass().getEStructuralFeature("value"));
+		} else {
+			return null;
+		}
 	}
 
 }

@@ -3,6 +3,7 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.internal;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.StreamSupport;
 
 import org.eclipse.eef.EEFControlDescription;
 import org.eclipse.eef.EEFCustomWidgetDescription;
@@ -14,9 +15,6 @@ import org.eclipse.sirius.common.interpreter.api.IVariableManager;
 
 public class JqlSiriusEefLifecycleManagerProvider implements IEEFLifecycleManagerProvider {
 
-	private static final Set<String> EXPRESSION_WIDGET_IDS = new HashSet<>(
-			Arrays.asList("getterExpression", "defaultExpression", "rangeExpression", "filterExpression", "isActiveExpression"));
-
 	@Override
 	public boolean canHandle(EEFControlDescription controlDescription) {
 		return controlDescription instanceof EEFCustomWidgetDescription 
@@ -25,7 +23,7 @@ public class JqlSiriusEefLifecycleManagerProvider implements IEEFLifecycleManage
 	}
 	
 	public static boolean isExpressionIdentifier(String identifier) {
-		return EXPRESSION_WIDGET_IDS.stream().anyMatch(id -> identifier.toLowerCase().endsWith(id.toLowerCase()));
+		return Arrays.stream(ExpressionFieldType.values()).anyMatch(type -> identifier.toLowerCase().endsWith(type.getId().toLowerCase()));
 	}
 
 	@Override

@@ -54,8 +54,7 @@ public class JqlExpressionBuildingValidator {
 				ReferenceTypedElement rte = (ReferenceTypedElement) currentProperty;
 				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter())
 						.validateType();
-			} else if (currentProperty instanceof ActorType) {
-				// at the moment only isActiveExpression is supported, so it is assumed
+			} else if ("Boolean".equals(ResourceHelper.getCustomResourceValue(currentEntity.eResource().getResourceSet(), "type"))) {
 				if (!(expression instanceof LogicalExpression)) {
 					typeValidationErrors = Collections.singletonList("Boolean expression expected");
 				}
@@ -119,6 +118,9 @@ public class JqlExpressionBuildingValidator {
 					target = ResourceHelper.getMappedEntityType((TransferObjectType) target).getMappedEntity();
 				}
 				int upper = rte.getUpper();
+				if (ResourceHelper.getCustomResourceValue(target.eResource().getResourceSet(), "upper") != null) {
+					upper = (Integer) ResourceHelper.getCustomResourceValue(target.eResource().getResourceSet(), "upper");
+				}
 				if (upper != 1) {
 					if (!(expression instanceof CollectionExpression)) {
 						errors.add("Expression is not a collection expression");

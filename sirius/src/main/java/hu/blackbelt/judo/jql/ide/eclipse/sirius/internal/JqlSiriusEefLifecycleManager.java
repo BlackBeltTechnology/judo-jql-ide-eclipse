@@ -26,6 +26,7 @@ import org.eclipse.xtext.ui.editor.model.IXtextModelListener;
 import com.google.inject.Injector;
 
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.JqlSiriusLanguageInjector;
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui.CurrentPropertyCustomization;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui.JqlSiriusWidget;
 
 public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleManager {
@@ -36,15 +37,23 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	private EEFCustomWidgetDescription description;
 	private JqlSiriusController controller;
 	private JqlSiriusWidget widget;
-	private EObject currentProperty;
+	private CurrentPropertyCustomization currentProperty;
 	private Consumer<Object> newValueConsumer;
 	private IXtextModelListener modelListener;
 
 	public JqlSiriusEefLifecycleManager(EEFCustomWidgetDescription controlDescription, IVariableManager variableManager,
 			IInterpreter interpreter, EditingContextAdapter editingContextAdapter) {
 		super(variableManager, interpreter, editingContextAdapter);
-		this.currentProperty = (EObject) variableManager.getVariables().get("self");
 		this.description = controlDescription;
+		this.currentProperty = new CurrentPropertyCustomization((EObject) variableManager.getVariables().get("self"));
+		ExpressionFieldType fieldType = ExpressionFieldType.getById(description.getIdentifier());
+		if (fieldType == null) {
+			log.warning("Unsupported field type: " + description.getIdentifier());
+		} else {
+			currentProperty.setType(fieldType.getType());
+			currentProperty.setLower(fieldType.getLower());
+			currentProperty.setUpper(fieldType.getUpper());
+		}
 	}
 
 	@Override
@@ -75,7 +84,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	public void aboutToBeShown() {
 		super.aboutToBeShown();
 		newValueConsumer = (newValue) -> {
-				widget.setValue((String) newValue);
+			widget.setValue((String) newValue);
 		};
 		controller.onNewValue(newValueConsumer);
 		modelListener = (resource) -> {
@@ -98,14 +107,13 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	private void commit(String text) {
 		editingContextAdapter.performModelChange(() -> {
 			String expressionText = controller.getDescription().getCustomExpressions().stream()
-				.filter(exp -> SET_VALUE.equals(exp.getIdentifier()))
-				.findAny()
-				.map(exp -> exp.getCustomExpression()).get();
-				Map<String, Object> variables = new LinkedHashMap<>();
-				variables.putAll(variableManager.getVariables());
-				variables.put(EEFExpressionUtils.EEFText.NEW_VALUE, text);
-				EvalFactory.of(this.interpreter, variables).call(expressionText);
-			});
+					.filter(exp -> SET_VALUE.equals(exp.getIdentifier())).findAny()
+					.map(exp -> exp.getCustomExpression()).get();
+			Map<String, Object> variables = new LinkedHashMap<>();
+			variables.putAll(variableManager.getVariables());
+			variables.put(EEFExpressionUtils.EEFText.NEW_VALUE, text);
+			EvalFactory.of(this.interpreter, variables).call(expressionText);
+		});
 	}
 
 	@Override
@@ -117,22 +125,23 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	protected Control getValidationControl() {
 		return widget.getControl();
 	}
-	
+
 	@Override
 	public void dispose() {
 		widget.dispose();
 		super.dispose();
 	}
-	
+
 	@Override
-	protected void setLabelFontStyle() {		
+	protected void setLabelFontStyle() {
 		super.setLabelFontStyle();
 		EEFStyleHelper styleHelper = this.getEEFStyleHelper();
 		EEFWidgetStyle style = getWidgetDescription().getStyle();
 		IEEFTextStyleCallback callback = new EEFStyledTextStyleCallback(this.label);
 		if (style != null) {
-			styleHelper.applyTextStyle(style.getLabelFontNameExpression(), style.getLabelFontSizeExpression(), style.getLabelFontStyleExpression(),
-					this.label.getFont(), style.getLabelBackgroundColorExpression(), style.getLabelForegroundColorExpression(), callback);
+			styleHelper.applyTextStyle(style.getLabelFontNameExpression(), style.getLabelFontSizeExpression(),
+					style.getLabelFontStyleExpression(), this.label.getFont(),
+					style.getLabelBackgroundColorExpression(), style.getLabelForegroundColorExpression(), callback);
 		}
 
 	}

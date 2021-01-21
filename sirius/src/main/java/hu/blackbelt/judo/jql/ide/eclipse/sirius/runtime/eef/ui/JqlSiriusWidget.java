@@ -33,7 +33,7 @@ public class JqlSiriusWidget {
 	private EmbeddedEditor editor;
 	private EmbeddedEditorModelAccess editorAccess;
 	private JqlSiriusEditedResourceProvider editedResourceProvider;
-	private EObject currentProperty;
+	private CurrentPropertyCustomization currentPropertyCustomization;
 
 	private long modificationStamp = IDocumentExtension4.UNKNOWN_MODIFICATION_STAMP;
 
@@ -41,8 +41,8 @@ public class JqlSiriusWidget {
 
 	private JqlSiriusResourceListener jqlSiriusResourceListener;
 
-	public JqlSiriusWidget(EObject currentProperty, Composite parent, Injector injector) {
-		this.currentProperty = currentProperty;
+	public JqlSiriusWidget(CurrentPropertyCustomization currentProperty, Composite parent, Injector injector) {
+		this.currentPropertyCustomization = currentProperty;
 		this.parent = parent;
 		this.injector = injector;
 		injector.injectMembers(this);		
@@ -75,7 +75,7 @@ public class JqlSiriusWidget {
 
 	public void createEditor() {
 		if (editor == null) {
-			editedResourceProvider = new JqlSiriusEditedResourceProvider(currentProperty, injector);
+			editedResourceProvider = new JqlSiriusEditedResourceProvider(currentPropertyCustomization, injector);
 			editor = embeddedEditorFactory.newEditor(this.editedResourceProvider).withParent(parent);
 			jqlSiriusResourceListener = new JqlSiriusResourceListener(injector, editor, editedResourceProvider);
 			StyledText textWidget = editor.getViewer().getTextWidget();
@@ -85,8 +85,8 @@ public class JqlSiriusWidget {
 			gridData.horizontalIndent = 0;
 			textWidget.setLayoutData(gridData);
 			textWidget.setFont(JFaceResources.getTextFont());
-			editorAccess = editor.createPartialEditor(true);
-			TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentProperty);
+			editorAccess = editor.createPartialEditor(false);
+			TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());
 			domain.addResourceSetListener(jqlSiriusResourceListener);
 		}
 	}
@@ -114,7 +114,7 @@ public class JqlSiriusWidget {
 			textWidget.dispose();
 		}
 		if (jqlSiriusResourceListener != null) {
-			TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentProperty);
+			TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());
 			if (domain != null) {
 				domain.removeResourceSetListener(jqlSiriusResourceListener);				
 			}

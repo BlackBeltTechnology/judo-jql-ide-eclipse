@@ -1,5 +1,8 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -38,16 +41,18 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 	@Named(Constants.FILE_EXTENSIONS)
 	private String fileExtension;
 
-	private EObject currentProperty;
+	private CurrentPropertyCustomization currentPropertyCustomization;
 
 	private XtextResourceSet resourceSet;
 
 	private Resource modelCopyResource;
 
+	
 	private Resource selfPathResource;
+	private Set<Resource> customResources = new HashSet<>();
 
-	public JqlSiriusEditedResourceProvider(EObject self, Injector injector) {
-		this.currentProperty = self;
+	public JqlSiriusEditedResourceProvider(CurrentPropertyCustomization currentProperty, Injector injector) {
+		this.currentPropertyCustomization = currentProperty;
 		injector.injectMembers(this);
 	}
 	
@@ -58,18 +63,19 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 		EObject model = getCurrentModelFromCurrentProperty();		
 		createModelCopyResource(model);
 		createSelfPathResource(model);
+		createCustomResources(model);
 		XtextResource xtextResource = createXtextResource();
-		addResources(resourceSet, modelCopyResource, selfPathResource, xtextResource);		
+		addResources(resourceSet, xtextResource);		
 		
 		return xtextResource;
 	}
 
 	private void createSelfPathResource(EObject model) {
-		selfPathResource = ResourceHelper.createCurrentElementPathResource(model, currentProperty, resourceFactory);
+		selfPathResource = ResourceHelper.createCurrentElementPathResource(model, currentPropertyCustomization.getCurrentProperty(), resourceFactory);
 	}
 
 	private EObject getCurrentModelFromCurrentProperty() {
-		EObject model = currentProperty;
+		EObject model = currentPropertyCustomization.getCurrentProperty();
 		while (!(model.eContainer() == null || model instanceof Model)) {
 			model = model.eContainer();
 		}
@@ -83,6 +89,19 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 		copier.copyReferences();
 		modelCopyResource.getContents().add(modelCopy);
 	}
+	
+	private void createCustomResources(EObject model) {
+		customResources.clear();
+		if (currentPropertyCustomization.getLower() != null) {
+			customResources.add(ResourceHelper.createCustomResource("lower", currentPropertyCustomization.getLower(), resourceFactory));
+		}
+		if (currentPropertyCustomization.getUpper() != null) {
+			customResources.add(ResourceHelper.createCustomResource("upper", currentPropertyCustomization.getUpper(), resourceFactory));
+		}
+		if (currentPropertyCustomization.getType() != null) {
+			customResources.add(ResourceHelper.createCustomResource("type", currentPropertyCustomization.getType(), resourceFactory));
+		}
+	}
 
 	private XtextResource createXtextResource() {
 		XtextResource xtextResource = (XtextResource) this.resourceFactory
@@ -90,38 +109,43 @@ public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider 
 		return xtextResource;
 	}
 
-	private void addResources(XtextResourceSet resourceSet, Resource modelResource, Resource selfPathResource,
+	private void addResources(XtextResourceSet resourceSet, 
 			XtextResource xtextResource) {
-		TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentProperty);
+		TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());
 		domain.getCommandStack().execute(new RecordingCommand(domain) {
 			@Override
 			protected void doExecute() {
 				resourceSet.getResources().add(xtextResource);
-				resourceSet.getResources().add(modelResource);
+				resourceSet.getResources().add(modelCopyResource);
 				resourceSet.getResources().add(selfPathResource);
+				resourceSet.getResources().addAll(customResources);
 			}
 		});
 	}
 
 	public Command refreshModel() {
 		EObject model = getCurrentModelFromCurrentProperty();
-		TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentProperty);		
+		TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());		
 		Command command = new RecordingCommand(domain) {
 			@Override
 			protected void doExecute() {
 				resourceSet.getResources().remove(modelCopyResource);
 				resourceSet.getResources().remove(selfPathResource);
+				resourceSet.getResources().removeAll(customResources);
 				createModelCopyResource(model);
 				createSelfPathResource(model);
+				createCustomResources(model);
 				resourceSet.getResources().add(modelCopyResource);
 				resourceSet.getResources().add(selfPathResource);
+				resourceSet.getResources().addAll(customResources);
 			}
+
 		};
 		return command;		
 	}
 
 	public EObject getCurrentProperty() {
-		return currentProperty;
+		return currentPropertyCustomization.getCurrentProperty();
 	}
 
 }
