@@ -30,7 +30,7 @@ import hu.blackbelt.judo.meta.jql.jqldsl.QualifiedName;
 
 public class QualifiedNameElementProposalProvider extends AbstractProposalProvider<ExpressionProposalProviderContext> {
 
-	private static final List<Class<? extends NamespaceElement>> DEFAULT_NAMESPACE_ELEMENTS = Arrays.asList(Package.class, EntityType.class, TransferObjectType.class, EnumerationType.class, Primitive.class);
+	private static final List<Class<? extends NamespaceElement>> DEFAULT_NAMESPACE_ELEMENTS = Arrays.asList(Package.class, EntityType.class, EnumerationType.class, Primitive.class);
 
 	public QualifiedNameElementProposalProvider(EObject model, ExpressionProposalProviderContext context) {
 		super(model, context);
