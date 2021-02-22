@@ -76,10 +76,10 @@
 		<tycho-version>1.7.0</tycho-version>
 		<eclipse-p2-base>https://download.eclipse.org/releases/2019-03</eclipse-p2-base>
 
-        <judo-meta-jql-version>1.0.1.20210218_023536_28d0e96_develop</judo-meta-jql-version>
+        <judo-meta-jql-version>1.0.1.20210222_023942_9019c24_develop</judo-meta-jql-version>
         <judo-meta-esm-version>1.1.0.20210211_165038_3bce12f_develop</judo-meta-esm-version>
-		<judo-meta-expression-version>1.0.1.20210218_025626_c620fc5_develop</judo-meta-expression-version>
-        <judo-meta-measure-version>1.0.0.20210218_024120_cd2aaf7_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.1.20210222_031101_1c3a7e6_develop</judo-meta-expression-version>
+        <judo-meta-measure-version>1.0.0.20210222_024736_61927e8_develop</judo-meta-measure-version>
 
 		<!-- Xtend / Xcore -->
         <xtext-version>2.18.0</xtext-version>
