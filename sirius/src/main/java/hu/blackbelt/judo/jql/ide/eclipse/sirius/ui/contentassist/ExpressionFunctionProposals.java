@@ -26,6 +26,9 @@ public class ExpressionFunctionProposals extends AbstractFunctionProposals {
 		addProposal("UPPERCASE", "upperCase()", "upperCase()", StringExpression.class,
 				"Returns the original string with all alphabetic characters in uppercase.", "String");
 		addProposal("MATCHES", "matches(|)", "matches(<i>pattern</i>)", StringExpression.class,
+				"Returns <i>true</i> if the string matches a given regular expression pattern, <b>false</b> otherwise.",
+				"Boolean");
+		addProposal("LIKE", "like(|)", "like(<i>pattern</i>)", StringExpression.class,
 				"Returns <i>true</i> if the string matches a given pattern (according to SQL LIKE syntax), <b>false</b> otherwise.",
 				"Boolean");
 		addProposal("REPLACE", "replace(|)", "replace(<i>substring</i>, <i>replacement</i>)", StringExpression.class,
