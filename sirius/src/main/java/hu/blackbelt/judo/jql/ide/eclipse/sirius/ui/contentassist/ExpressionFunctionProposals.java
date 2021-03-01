@@ -35,6 +35,8 @@ public class ExpressionFunctionProposals extends AbstractFunctionProposals {
 				"Returns a string where all substrings of the original string are replaced with a string.", "String");
 		addProposal("TRIM", "trim()", "trim()", StringExpression.class,
 				"Returns the original string with all leading and trailing whitespace characters removed.", "String");
+		addProposal("ASSTRING", "asString()", "asString()", DataExpression.class,
+				"Returns primitive value casted to String.", "String");
 
 		addProposal("ROUND", "round()", "round()", NumericExpression.class,
 				"Numeric operation that can used only on non-integer numbers and resulting the round integer value.",
