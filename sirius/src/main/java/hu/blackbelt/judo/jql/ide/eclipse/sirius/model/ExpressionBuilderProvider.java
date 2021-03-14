@@ -34,14 +34,17 @@ public class ExpressionBuilderProvider {
 			ExpressionModelResourceSupport expressionModelResourceSupport = ExpressionModelResourceSupport
 					.expressionModelResourceSupportBuilder().uri(URI.createURI("urn:sirius.judo-meta-expression"))
 					.build();
-			try {
-				Constructor<? extends EsmModelAdapter> constructor = modelAdapterClass.getConstructor(ResourceSet.class, ResourceSet.class);
-				modelAdapter = constructor.newInstance(esmResourceSet, esmResourceSet);
-			} catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-				throw new RuntimeException(e);
+
+			synchronized (esmResourceSet) {
+				try {
+					Constructor<? extends EsmModelAdapter> constructor = modelAdapterClass.getConstructor(ResourceSet.class, ResourceSet.class);
+					modelAdapter = constructor.newInstance(esmResourceSet, esmResourceSet);
+				} catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
+					throw new RuntimeException(e);
+				}
 			}
 			expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
-			expressionBuilder.setResolveDerived(resolveDerived);
+			expressionBuilder.setResolveDerived(resolveDerived);				
 		}
 	}
 	
