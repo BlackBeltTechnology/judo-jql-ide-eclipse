@@ -10,7 +10,6 @@ import org.eclipse.emf.ecore.EObject;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.internal.ExpressionFieldType;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
-import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
@@ -39,7 +38,7 @@ public class JqlExpressionBuildingValidator {
 	private ExpressionBuilderProvider builderProvider;
 
 	public List<JqlExpressionBuildingError> collectExpressionBuildingErrors(JqlExpression jqlExpression,
-			EntityType currentEntity, EObject currentProperty, boolean resolveDerived) {
+			EntityType currentEntity, EObject currentProperty, boolean resolveDerived, ExpressionFieldType expressionType) {
 		List<JqlExpressionBuildingError> errors = new ArrayList<>();
 		try {
 			if (builderProvider == null) {
@@ -55,7 +54,8 @@ public class JqlExpressionBuildingValidator {
 				ReferenceTypedElement rte = (ReferenceTypedElement) currentProperty;
 				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter())
 						.validateType();
-			} else if ("Boolean".equals(ResourceHelper.getCustomResourceValue(currentEntity.eResource().getResourceSet(), "type"))) {
+			} else if ("Boolean".equals(ResourceHelper.getCustomResourceValue(currentEntity.eResource().getResourceSet(), "type")) ||
+					(expressionType != null && ExpressionFieldType.ISACTIVE.equals(expressionType))) {
 				if (!(expression instanceof LogicalExpression)) {
 					typeValidationErrors = Collections.singletonList("Boolean expression expected");
 				}
@@ -70,23 +70,8 @@ public class JqlExpressionBuildingValidator {
 	}
 	
 	public List<JqlExpressionBuildingError> collectExpressionBuildingErrors(JqlExpression jqlExpression,
-			EntityType currentEntity, EObject currentProperty, boolean resolveDerived, ExpressionFieldType expressionType) {
-		List<JqlExpressionBuildingError> errors = new ArrayList<>();
-		try {
-			if (builderProvider == null) {
-				builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);
-			}
-			Expression expression = builderProvider.createExpression(currentEntity, jqlExpression);
-			if (ExpressionFieldType.ISACTIVE.equals(expressionType)) {
-				if (!(expression instanceof LogicalExpression)) {
-					errors.add(new JqlExpressionBuildingError("Boolean expression expected", jqlExpression));
-				}
-			}
-			errors.addAll(collectExpressionBuildingErrors(jqlExpression, currentEntity, currentProperty, resolveDerived));
-		} catch (JqlExpressionBuildException e) {
-			errors.addAll(e.getErrors());
-		}
-		return errors;
+			EntityType currentEntity, EObject currentProperty, boolean resolveDerived) {
+		return collectExpressionBuildingErrors(jqlExpression, currentEntity, currentProperty, resolveDerived, null);
 	}
 
 	private class PrimitiveTypeValidator {

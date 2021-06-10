@@ -28,24 +28,7 @@ public class JqlEvlValidator {
 	}
 	
 	private String expressionIsValid(EObject element, String expression) {
-		String error = null;
-		try {
-			JqlExpression jqlExpression = jqlParser.parseString(expression);
-			List<JqlExpressionBuildingError> buildingErrors = jqlExpressionBuildingValidator
-					.collectExpressionBuildingErrors(jqlExpression, 
-							ResourceHelper.getMappedEntityType(ResourceHelper.getCurrentTransferObject(element)), element, true);
-			if (!buildingErrors.isEmpty()) {
-				error = buildingErrors.stream().map(e -> e.getDescription().replace("Errors during building expression: ", "")).collect(Collectors.joining(" "));
-			}
-		} catch (JqlParseException e) {
-			error = e
-					.getErrors().stream().map(diagnostic -> String.format("%s at %s:%s",
-							diagnostic.getMessage(), diagnostic.getLine(), diagnostic.getColumn()))
-					.collect(Collectors.joining(", "));
-		} catch (Exception e) {
-			error = e.getMessage();
-		}
-		return error;
+		return expressionIsValid(element, expression, null);
 	}
 	
 	private String expressionIsValid(EObject element, String expression, ExpressionFieldType expressionType) {
