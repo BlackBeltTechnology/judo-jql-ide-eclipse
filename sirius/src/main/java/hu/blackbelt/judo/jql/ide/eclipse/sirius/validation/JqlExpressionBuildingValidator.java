@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
 
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.internal.ExpressionFieldType;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
@@ -62,6 +63,26 @@ public class JqlExpressionBuildingValidator {
 			for (String typeValidationError : typeValidationErrors) {
 				errors.add(new JqlExpressionBuildingError(typeValidationError, jqlExpression));
 			}
+		} catch (JqlExpressionBuildException e) {
+			errors.addAll(e.getErrors());
+		}
+		return errors;
+	}
+	
+	public List<JqlExpressionBuildingError> collectExpressionBuildingErrors(JqlExpression jqlExpression,
+			EntityType currentEntity, EObject currentProperty, boolean resolveDerived, ExpressionFieldType expressionType) {
+		List<JqlExpressionBuildingError> errors = new ArrayList<>();
+		try {
+			if (builderProvider == null) {
+				builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);
+			}
+			Expression expression = builderProvider.createExpression(currentEntity, jqlExpression);
+			if (ExpressionFieldType.ISACTIVE.equals(expressionType)) {
+				if (!(expression instanceof LogicalExpression)) {
+					errors.add(new JqlExpressionBuildingError("Boolean expression expected", jqlExpression));
+				}
+			}
+			errors.addAll(collectExpressionBuildingErrors(jqlExpression, currentEntity, currentProperty, resolveDerived));
 		} catch (JqlExpressionBuildException e) {
 			errors.addAll(e.getErrors());
 		}
