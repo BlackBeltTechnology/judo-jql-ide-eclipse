@@ -1,15 +1,121 @@
 context ESMJQL!DataMember {
 
-    guard: self.memberType = ESMJQL!MemberType#DERIVED
+    constraint GetterExpressionIsValid {
+        guard: self.memberType == ESMJQL!MemberType#DERIVED and self.getterExpression.isDefined() and self.getterExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.getterIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Getter Expression of '" + esmUtils.getDataMemberFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
     
-    constraint GetterValid {
-    	check {
-    		var errors = jqlValidator.isOk(self);
-    		return errors == null;
-    	}
-    	message {
-    		return "Error when building expression: " + errors;
-    	}
+    constraint DefaultExpressionIsValid {
+        guard: (esmUtils.isStored(self) or self.memberType == ESMJQL!MemberType#TRANSIENT)
+            and self.defaultExpression.isDefined() and self.defaultExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.defaultIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Default Expression of '" + esmUtils.getDataMemberFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
     }
    
 }
+
+context ESMJQL!OneWayRelationMember {
+
+    constraint GetterExpressionIsValid {
+        guard: self.memberType == ESMJQL!MemberType#DERIVED and self.getterExpression.isDefined() and self.getterExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.getterIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Getter Expression of '" + esmUtils.getOneWayRelationFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
+    
+    constraint DefaultExpressionIsValid {
+        guard: (esmUtils.isStored(self) or self.memberType == ESMJQL!MemberType#TRANSIENT)
+            and self.defaultExpression.isDefined() and self.defaultExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.defaultIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Default Expression of '" + esmUtils.getOneWayRelationFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
+   
+   constraint RangeExpressionIsValid {
+        guard: (esmUtils.isStored(self) or self.memberType == ESMJQL!MemberType#TRANSIENT)
+            and self.rangeType == ESMJQL!RangeType#DERIVED and self.rangeExpression.isDefined() and self.rangeExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.rangeIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Range Expression of '" + esmUtils.getOneWayRelationFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
+}
+
+context ESMJQL!TwoWayRelationMember {
+
+    constraint DefaultExpressionIsValid {
+        guard: self.defaultExpression.isDefined() and self.defaultExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.defaultIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Default Expression of '" + esmUtils.getTwoWayRelationFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
+   
+   constraint RangeExpressionIsValid {
+        guard: self.rangeType == ESMJQL!RangeType#DERIVED and self.rangeExpression.isDefined() and self.rangeExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.rangeIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Range Expression of '" + esmUtils.getTwoWayRelationFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
+}
+
+context ESMJQL!Access {
+
+    constraint GetterExpressionIsValid {
+        guard: self.accessType == ESMJQL!AccessType#DERIVED and self.getterExpression.isDefined() and self.getterExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.getterIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Getter Expression of '" + esmUtils.getAccessFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
+   
+}
+
+context ESMJQL!ActorType {
+
+    constraint IsActiveExpressionIsValid {
+        guard: self.principal.isDefined() and self.principal.isMapped()
+            and self.isActiveExpression.isDefined() and self.isActiveExpression.trim().length() > 0
+        check {
+            var errors = jqlValidator.isActiveIsValid(self);
+            return errors == null;
+        }
+        message {
+            return "Is Active Expression of '" + esmUtils.getNamespaceElementFQName(self) + "' is invalid: " + errors.concat(" ");
+        }
+    }
+   
+}
+
