@@ -27,10 +27,6 @@ public class JqlEvlValidator {
 
 	}
 	
-	private String expressionIsValid(EObject element, String expression) {
-		return expressionIsValid(element, expression, null);
-	}
-	
 	private String expressionIsValid(EObject element, String expression, ExpressionFieldType expressionType) {
 		String error = null;
 		try {
@@ -53,27 +49,27 @@ public class JqlEvlValidator {
 	}
 	
 	public String getterIsValid(DataMember attribute) {
-		return expressionIsValid(attribute, attribute.getGetterExpression());
+		return expressionIsValid(attribute, attribute.getGetterExpression(), ExpressionFieldType.GETTER);
 	}
 	
 	public String getterIsValid(OneWayRelationMember relation) {
-		return expressionIsValid(relation, relation.getGetterExpression());
+		return expressionIsValid(relation, relation.getGetterExpression(), ExpressionFieldType.GETTER);
 	}
 	
 	public String getterIsValid(Access access) {
-		return expressionIsValid(access, access.getGetterExpression());
+		return expressionIsValid(access, access.getGetterExpression(), ExpressionFieldType.GETTER);
 	}
 	
 	public String defaultIsValid(DataMember attribute) {
-		return expressionIsValid(attribute, attribute.getDefaultExpression());
+		return expressionIsValid(attribute, attribute.getDefaultExpression(), ExpressionFieldType.DEFAULT);
 	}
 	
 	public String defaultIsValid(RelationFeature relation) {
-		return expressionIsValid(relation, relation.getDefaultExpression());
+		return expressionIsValid(relation, relation.getDefaultExpression(), ExpressionFieldType.DEFAULT);
 	}
 
 	public String rangeIsValid(RelationFeature relation) {
-		return expressionIsValid(relation, relation.getRangeExpression());
+		return expressionIsValid(relation, relation.getRangeExpression(), ExpressionFieldType.RANGE);
 	}
 
 	public String isActiveIsValid(ActorType actor) {

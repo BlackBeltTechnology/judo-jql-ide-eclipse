@@ -49,10 +49,10 @@ public class JqlExpressionBuildingValidator {
 			if (currentProperty instanceof PrimitiveTypedElement) {
 				Primitive dataType = ((PrimitiveTypedElement) currentProperty).getDataType();
 				typeValidationErrors = new PrimitiveTypeValidator(expression, dataType,
-						builderProvider.getModelAdapter()).validateTypes();
+						builderProvider.getModelAdapter(), expressionType).validateTypes();
 			} else if (currentProperty instanceof ReferenceTypedElement) {
 				ReferenceTypedElement rte = (ReferenceTypedElement) currentProperty;
-				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter())
+				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter(), expressionType)
 						.validateType();
 			} else if ("Boolean".equals(ResourceHelper.getCustomResourceValue(currentEntity.eResource().getResourceSet(), "type")) ||
 					(expressionType != null && ExpressionFieldType.ISACTIVE.equals(expressionType))) {
@@ -78,11 +78,13 @@ public class JqlExpressionBuildingValidator {
 		private Expression expression;
 		private Primitive dataType;
 		private EsmModelAdapter modelAdapter;
+		private ExpressionFieldType expressionType;
 
-		public PrimitiveTypeValidator(Expression expression, Primitive dataType, EsmModelAdapter modelAdapter) {
+		public PrimitiveTypeValidator(Expression expression, Primitive dataType, EsmModelAdapter modelAdapter, ExpressionFieldType expressionType) {
 			this.expression = expression;
 			this.dataType = dataType;
 			this.modelAdapter = modelAdapter;
+			this.expressionType = expressionType;
 		}
 
 		public List<String> validateTypes() {
@@ -109,11 +111,13 @@ public class JqlExpressionBuildingValidator {
 		private Expression expression;
 		private ReferenceTypedElement rte;
 		private EsmModelAdapter modelAdapter;
+		private ExpressionFieldType expressionType;
 
-		public ReferenceTypeValidator(Expression expression, ReferenceTypedElement rte, EsmModelAdapter modelAdapter) {
+		public ReferenceTypeValidator(Expression expression, ReferenceTypedElement rte, EsmModelAdapter modelAdapter, ExpressionFieldType expressionType) {
 			this.expression = expression;
 			this.rte = rte;
 			this.modelAdapter = modelAdapter;
+			this.expressionType = expressionType;
 		}
 
 		public List<String> validateType() {
@@ -126,6 +130,8 @@ public class JqlExpressionBuildingValidator {
 				int upper = rte.getUpper();
 				if (ResourceHelper.getCustomResourceValue(target.eResource().getResourceSet(), "upper") != null) {
 					upper = (Integer) ResourceHelper.getCustomResourceValue(target.eResource().getResourceSet(), "upper");
+				} else if (expressionType != null && expressionType.getUpper() != null) {
+					upper = expressionType.getUpper();
 				}
 				if (upper != 1) {
 					if (!(expression instanceof CollectionExpression)) {
