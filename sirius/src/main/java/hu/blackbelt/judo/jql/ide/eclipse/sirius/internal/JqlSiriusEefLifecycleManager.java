@@ -35,6 +35,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 
 	private static final String SET_VALUE = "setValue";
 	private final Logger log = Logger.getLogger(JqlSiriusEefLifecycleManager.class.getName());
+	private static final int COMMIT_DELAY = 500;
 
 	private EEFCustomWidgetDescription description;
 	private JqlSiriusController controller;
@@ -97,7 +98,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 			if (commitFuture != null) {
 				commitFuture.cancel(false);
 			}
-			commitFuture = executorService.schedule(() -> commit(widget.getText()), 500, TimeUnit.MILLISECONDS);
+			commitFuture = executorService.schedule(() -> commit(widget.getText()), COMMIT_DELAY, TimeUnit.MILLISECONDS);
 		};
 		widget.getDocument().addModelListener(modelListener);
 	}
