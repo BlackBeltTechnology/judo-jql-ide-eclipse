@@ -2,6 +2,10 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.internal;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
@@ -23,8 +27,6 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.xtext.ui.editor.model.IXtextModelListener;
 
-import com.google.inject.Injector;
-
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.JqlSiriusLanguageInjector;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui.CurrentPropertyCustomization;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui.JqlSiriusWidget;
@@ -41,6 +43,9 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	private Consumer<Object> newValueConsumer;
 	private IXtextModelListener modelListener;
 
+	private final ScheduledExecutorService executorService;
+	private ScheduledFuture<?> commitFuture;
+
 	public JqlSiriusEefLifecycleManager(EEFCustomWidgetDescription controlDescription, IVariableManager variableManager,
 			IInterpreter interpreter, EditingContextAdapter editingContextAdapter) {
 		super(variableManager, interpreter, editingContextAdapter);
@@ -54,6 +59,7 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 			currentProperty.setLower(fieldType.getLower());
 			currentProperty.setUpper(fieldType.getUpper());
 		}
+		executorService = Executors.newSingleThreadScheduledExecutor();
 	}
 
 	@Override
@@ -88,7 +94,10 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 		};
 		controller.onNewValue(newValueConsumer);
 		modelListener = (resource) -> {
-			commit(widget.getText());
+			if (commitFuture != null) {
+				commitFuture.cancel(false);
+			}
+			commitFuture = executorService.schedule(() -> commit(widget.getText()), 500, TimeUnit.MILLISECONDS);
 		};
 		widget.getDocument().addModelListener(modelListener);
 	}
@@ -96,6 +105,9 @@ public class JqlSiriusEefLifecycleManager extends AbstractEEFWidgetLifecycleMana
 	@Override
 	public void aboutToBeHidden() {
 		if (widget.isDirty()) {
+			if (commitFuture != null) {
+				commitFuture.cancel(false);
+			}
 			commit(widget.getText());
 			widget.resetDirty();
 		}
