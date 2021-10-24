@@ -618,7 +618,9 @@
                 <module>feature</module>
                 <module>site</module>
 				<module>test</module>
+				<!--
 				<module>sirius-test</module>
+				-->
 			</modules>
         </profile>
 
