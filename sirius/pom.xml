@@ -5,10 +5,9 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<relativePath>../pom.xml</relativePath>
 		<groupId>hu.blackbelt.judo</groupId>
 		<artifactId>hu.blackbelt.judo.jql.ide.eclipse</artifactId>
-		<version>1.1.0-SNAPSHOT</version>
+	    <version>${revision}</version>
 	</parent>
 
 	<artifactId>hu.blackbelt.judo.jql.ide.eclipse.sirius</artifactId>
@@ -35,10 +34,23 @@
 		</plugins>
 	</build>
 	<dependencies>
-	<dependency>
-		<groupId>hu.blackbelt.judo.meta</groupId>
-		<artifactId>hu.blackbelt.judo.meta.jql.ide.ui</artifactId>
-		<version>${judo-meta-jql-version}</version>
-	</dependency>
+		<dependency>
+			<groupId>hu.blackbelt.judo.meta</groupId>
+			<artifactId>hu.blackbelt.judo.meta.jql.ide.ui</artifactId>
+			<version>${judo-meta-jql-version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>hu.blackbelt.epsilon</groupId>
+			<artifactId>epsilon-runtime-execution</artifactId>
+			<version>${epsilon-runtime-version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>hu.blackbelt.judo.meta</groupId>
+			<artifactId>hu.blackbelt.judo.meta.esm.model</artifactId>
+			<version>${judo-meta-esm-version}</version>
+		</dependency>
+
 	</dependencies>
 </project>

@@ -17,7 +17,7 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.xtext.xbase.testing,
  org.junit.jupiter.api,
  com.google.guava
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-11
 Export-Package: hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.test
 Import-Package: org.hamcrest.core
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius.test
