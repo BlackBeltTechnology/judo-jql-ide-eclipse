@@ -67,8 +67,8 @@
 		<timestamp>${maven.build.timestamp}</timestamp>
 		<maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
 
-        <epsilon-runtime-version>1.4.0.20211022_072214_ed58056d_develop</epsilon-runtime-version>
-        <epsilon-runtime-eclipse-version>1.4.0.20211022_200317_8c3c9893_develop</epsilon-runtime-eclipse-version>
+        <epsilon-runtime-version>1.4.0.20211025_234532_02f4b628_develop</epsilon-runtime-version>
+        <epsilon-runtime-eclipse-version>1.4.0.20211025_235843_5805ea16_develop</epsilon-runtime-eclipse-version>
 
 		<src.dir>src/main/java</src.dir>
 
@@ -78,10 +78,10 @@
 
 
 		<judo-epp-common-version>4.19.0.20211022_122608_10e6ef76_develop</judo-epp-common-version>
-        <judo-meta-esm-version>1.1.0.20211022_121631_2b9218a8_develop</judo-meta-esm-version>
-        <judo-meta-measure-version>1.0.0.20211022_122045_e3d168db_develop</judo-meta-measure-version>
-        <judo-meta-expression-version>1.0.1.20211021_104905_b607bb0b_develop</judo-meta-expression-version>
-        <judo-meta-jql-version>1.0.1.20211022_121657_bfd96cf2_develop</judo-meta-jql-version>
+        <judo-meta-esm-version>1.1.0.20211026_000714_0d3dbdac_develop</judo-meta-esm-version>
+        <judo-meta-measure-version>1.0.0.20211026_000729_5c8e5103_develop</judo-meta-measure-version>
+        <judo-meta-expression-version>1.0.1.20211026_001552_0e7550ec_develop</judo-meta-expression-version>
+        <judo-meta-jql-version>1.0.1.20211024_234218_7f33c901_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
         <xtext-version>2.25.0</xtext-version>
@@ -400,7 +400,7 @@
 										</goals>
 									</pluginExecutionFilter>
 									<action>
-										<ignore></ignore>
+										<ignore />
 									</action>
 								</pluginExecution>
     							<pluginExecution>
@@ -419,7 +419,7 @@
     									</goals>
     								</pluginExecutionFilter>
     								<action>
-    									<ignore></ignore>
+    									<ignore />
     								</action>
     							</pluginExecution>
 							</pluginExecutions>
