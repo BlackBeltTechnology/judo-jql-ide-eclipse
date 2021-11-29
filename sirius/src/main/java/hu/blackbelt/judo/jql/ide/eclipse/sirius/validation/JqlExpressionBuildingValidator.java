@@ -27,6 +27,7 @@ import hu.blackbelt.judo.meta.expression.LogicalExpression;
 import hu.blackbelt.judo.meta.expression.ObjectExpression;
 import hu.blackbelt.judo.meta.expression.ReferenceExpression;
 import hu.blackbelt.judo.meta.expression.StringExpression;
+import hu.blackbelt.judo.meta.expression.TimeExpression;
 import hu.blackbelt.judo.meta.expression.TimestampExpression;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
@@ -96,7 +97,9 @@ public class JqlExpressionBuildingValidator {
 					|| expression instanceof EnumerationExpression && modelAdapter.isEnumeration(dataType)
 					|| expression instanceof IntegerExpression && modelAdapter.isNumeric(dataType)
 					|| expression instanceof StringExpression && modelAdapter.isString(dataType)
-					|| expression instanceof TimestampExpression && modelAdapter.isTimestamp(dataType);
+					|| expression instanceof TimestampExpression && modelAdapter.isTimestamp(dataType)
+					|| expression instanceof TimeExpression && modelAdapter.isTimestamp(dataType);
+
 			if (!valid) {
 				errors.add(String.format("Bad expression type (%s expected)",
 						modelAdapter.getName(dataType).orElse(null)));
