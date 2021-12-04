@@ -14,8 +14,16 @@
     <name>Judo :: Jql :: Ide :: JQL IDE Sirius Integration Tests</name>
     <description>Judo JQL IDE Sirius features tests</description>
 
-    <dependencies>
 
+    <build>
+        <plugins>
+                <plugin>
+                    <groupId>org.eclipse.xtend</groupId>
+                    <artifactId>xtend-maven-plugin</artifactId>
+                </plugin>
+        </plugins>
+    </build>
+    <dependencies>
         <dependency>
             <groupId>hu.blackbelt.judo</groupId>
             <artifactId>hu.blackbelt.judo.jql.ide.eclipse.sirius</artifactId>
@@ -34,7 +42,5 @@
             <scope>test</scope>
             <version>${xtext-version}</version>
         </dependency>
-
     </dependencies>
-
 </project>
