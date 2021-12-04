@@ -98,7 +98,7 @@ public class JqlExpressionBuildingValidator {
 					|| expression instanceof IntegerExpression && modelAdapter.isNumeric(dataType)
 					|| expression instanceof StringExpression && modelAdapter.isString(dataType)
 					|| expression instanceof TimestampExpression && modelAdapter.isTimestamp(dataType)
-					|| expression instanceof TimeExpression && modelAdapter.isTimestamp(dataType);
+					|| expression instanceof TimeExpression && modelAdapter.isTime(dataType);
 
 			if (!valid) {
 				errors.add(String.format("Bad expression type (%s expected)",
