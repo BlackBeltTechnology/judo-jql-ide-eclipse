@@ -49,10 +49,18 @@ public class JqlEvlValidator {
 	}
 	
 	public String getterIsValid(DataMember attribute) {
+		// TODO: https://blackbelt.atlassian.net/browse/JNG-2688 - Add check for parametered query, 
+		if (attribute.isIsQuery()) {
+			return null;
+		}
 		return expressionIsValid(attribute, attribute.getGetterExpression(), ExpressionFieldType.GETTER);
 	}
 	
 	public String getterIsValid(OneWayRelationMember relation) {
+		// TODO: https://blackbelt.atlassian.net/browse/JNG-2688 - Add check for parametered query, 
+		if (relation.isIsQuery()) {
+			return null;
+		}
 		return expressionIsValid(relation, relation.getGetterExpression(), ExpressionFieldType.GETTER);
 	}
 	

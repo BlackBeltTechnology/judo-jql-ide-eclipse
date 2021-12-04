@@ -40,7 +40,7 @@ public class QualifiedNameElementProposalProvider extends AbstractProposalProvid
 	@Override
 	public List<Proposal> getProposals() {
 		List<Proposal> result = new ArrayList<>();
-		JqlExpressionBuildingContext variableResolver = new JqlExpressionBuildingContext();
+		JqlExpressionBuildingContext<?> variableResolver = new JqlExpressionBuildingContext<>();
 		context.addLambdaVariablesToScope(xtextModel, variableResolver);
 		for (Variable variable : variableResolver.getVariables()) {
 			String text = variable.getName();
