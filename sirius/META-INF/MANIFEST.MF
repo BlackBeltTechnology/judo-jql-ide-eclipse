@@ -51,6 +51,5 @@ Export-Package: hu.blackbelt.judo.jql.ide.eclipse.sirius,
  hu.blackbelt.judo.jql.ide.eclipse.sirius.model,
  hu.blackbelt.judo.jql.ide.eclipse.sirius.module,
  hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui,
- hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport,
  hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.contentassist,
  hu.blackbelt.judo.jql.ide.eclipse.sirius.validation
