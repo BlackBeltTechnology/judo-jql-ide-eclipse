@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.test;
+package hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -3,6 +3,8 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.ui.test;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport;
+import hu.blackbelt.judo.jql.ide.eclipse.sirius.testsupport.SiriusContentAssistTestSupport.InteractiveDialog;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.accesspoint.util.builder.ActorTypeBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
@@ -108,7 +110,7 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
     @Test
     @EnabledIfSystemProperty(named="interactive", matches="true")
     public void interactive() {
-    	SiriusContentAssistTestSupport.InteractiveDialog dialog = new SiriusContentAssistTestSupport.InteractiveDialog(completionListSupplier);
+        InteractiveDialog dialog = new InteractiveDialog(completionListSupplier);
         dialog.open();
     }
 
