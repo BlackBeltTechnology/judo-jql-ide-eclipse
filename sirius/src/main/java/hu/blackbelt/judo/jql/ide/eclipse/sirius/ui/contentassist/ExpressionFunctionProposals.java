@@ -123,6 +123,7 @@ public class ExpressionFunctionProposals extends AbstractFunctionProposals {
 	                    NamespaceElement namespaceElement = context.getExpressionModelAdapter().get(typeNameExpression).get();
 	                    return context.getExpressionModelAdapter().isPrimitiveType(namespaceElement) &&
 	                            (context.getExpressionModelAdapter().isTimestamp((Primitive) namespaceElement) ||
+	                            		context.getExpressionModelAdapter().isTime((Primitive) namespaceElement) ||
 	                                    context.getExpressionModelAdapter().isDate((Primitive) namespaceElement));
 	                });
 	        ;
