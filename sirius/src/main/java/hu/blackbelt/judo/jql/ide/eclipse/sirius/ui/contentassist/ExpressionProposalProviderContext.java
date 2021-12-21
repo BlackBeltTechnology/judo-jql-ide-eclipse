@@ -59,8 +59,7 @@ public class ExpressionProposalProviderContext extends AbstractProposalProviderC
 		}
 	}
 
-	public Expression createExpression(JqlExpression jqlExpression,
-			ExpressionBuildingVariableResolver variableResolver) {
+	public Expression createExpression(JqlExpression jqlExpression, ExpressionBuildingVariableResolver variableResolver) {
 		return expressionBuilderProvider.createExpression(getCurrentSelf(), jqlExpression, variableResolver);
 	}
 
