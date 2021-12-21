@@ -1,38 +1,28 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.validation;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-
-import org.eclipse.emf.ecore.EObject;
-
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.internal.ExpressionFieldType;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ExpressionBuilderProvider;
 import hu.blackbelt.judo.jql.ide.eclipse.sirius.model.ResourceHelper;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.PrimitiveTypedElement;
+import hu.blackbelt.judo.meta.esm.structure.QueryFeature;
 import hu.blackbelt.judo.meta.esm.structure.ReferenceTypedElement;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.type.Primitive;
-import hu.blackbelt.judo.meta.expression.CollectionExpression;
-import hu.blackbelt.judo.meta.expression.CustomExpression;
-import hu.blackbelt.judo.meta.expression.DateExpression;
-import hu.blackbelt.judo.meta.expression.DecimalExpression;
-import hu.blackbelt.judo.meta.expression.EnumerationExpression;
-import hu.blackbelt.judo.meta.expression.Expression;
-import hu.blackbelt.judo.meta.expression.IntegerExpression;
-import hu.blackbelt.judo.meta.expression.LogicalExpression;
-import hu.blackbelt.judo.meta.expression.ObjectExpression;
-import hu.blackbelt.judo.meta.expression.ReferenceExpression;
-import hu.blackbelt.judo.meta.expression.StringExpression;
-import hu.blackbelt.judo.meta.expression.TimeExpression;
-import hu.blackbelt.judo.meta.expression.TimestampExpression;
+import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilderConfig;
+import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingContext;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildingError;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
+import org.eclipse.emf.ecore.EObject;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 public class JqlExpressionBuildingValidator {
 
@@ -45,7 +35,18 @@ public class JqlExpressionBuildingValidator {
 			if (builderProvider == null) {
 				builderProvider = new ExpressionBuilderProvider(currentProperty.eContainer(), resolveDerived);
 			}
-			Expression expression = builderProvider.createExpression(currentEntity, jqlExpression);
+			Expression expression = null;
+			if (currentProperty instanceof QueryFeature) {
+				QueryFeature queryFeature = (QueryFeature) currentProperty;
+				if (queryFeature.isIsQuery() && queryFeature.getInput() != null) {
+					JqlExpressionBuildingContext<TransferObjectType> context =
+							new JqlExpressionBuildingContext<>(new JqlExpressionBuilderConfig(), queryFeature.getInput());
+					expression = builderProvider.createExpression(currentEntity, jqlExpression, context);
+				}
+			}
+			if (expression == null) {
+				expression = builderProvider.createExpression(currentEntity, jqlExpression);
+			}
 			List<String> typeValidationErrors = new ArrayList<>();
 			if (currentProperty instanceof PrimitiveTypedElement) {
 				Primitive dataType = ((PrimitiveTypedElement) currentProperty).getDataType();
@@ -56,7 +57,7 @@ public class JqlExpressionBuildingValidator {
 				typeValidationErrors = new ReferenceTypeValidator(expression, rte, builderProvider.getModelAdapter(), expressionType)
 						.validateType();
 			} else if ("Boolean".equals(ResourceHelper.getCustomResourceValue(currentEntity.eResource().getResourceSet(), "type")) ||
-					(expressionType != null && ExpressionFieldType.ISACTIVE.equals(expressionType))) {
+					   ExpressionFieldType.ISACTIVE.equals(expressionType)) {
 				if (!(expression instanceof LogicalExpression)) {
 					typeValidationErrors = Collections.singletonList("Boolean expression expected");
 				}
@@ -69,7 +70,7 @@ public class JqlExpressionBuildingValidator {
 		}
 		return errors;
 	}
-	
+
 	public List<JqlExpressionBuildingError> collectExpressionBuildingErrors(JqlExpression jqlExpression,
 			EntityType currentEntity, EObject currentProperty, boolean resolveDerived) {
 		return collectExpressionBuildingErrors(jqlExpression, currentEntity, currentProperty, resolveDerived, null);
