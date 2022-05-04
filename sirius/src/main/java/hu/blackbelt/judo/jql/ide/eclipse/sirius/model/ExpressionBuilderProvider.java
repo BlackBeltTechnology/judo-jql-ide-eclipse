@@ -4,6 +4,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.UUID;
 
+import hu.blackbelt.judo.meta.expression.builder.jql.*;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.ResourceSet;
@@ -13,8 +14,6 @@ import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.expression.Expression;
 import hu.blackbelt.judo.meta.expression.TypeName;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
-import hu.blackbelt.judo.meta.expression.builder.jql.ExpressionBuildingVariableResolver;
-import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilder;
 import hu.blackbelt.judo.meta.expression.support.ExpressionModelResourceSupport;
 import hu.blackbelt.judo.meta.jql.jqldsl.JqlExpression;
 
@@ -53,11 +52,22 @@ public class ExpressionBuilderProvider {
 	}
 
 	public Expression createExpression(EntityType currentEntity, JqlExpression jqlExpression) {
-		return expressionBuilder.createExpression(currentEntity, jqlExpression);		
+		return expressionBuilder.createExpression(
+				CreateExpressionArguments.builder()
+										 .withClazz(currentEntity)
+										 .withJqlExpression(jqlExpression)
+										 .build()
+		);
 	}
-	
+
 	public Expression createExpression(EntityType currentEntity, JqlExpression jqlExpression, ExpressionBuildingVariableResolver context) {
-		return expressionBuilder.createExpression(currentEntity, jqlExpression, context);		
+		return expressionBuilder.createExpression(
+				CreateExpressionArguments.builder()
+										 .withClazz(currentEntity)
+										 .withJqlExpression(jqlExpression)
+										 .withContext(context)
+										 .build()
+		);
 	}
 
 	
