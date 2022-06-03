@@ -26,7 +26,7 @@ public class ExpressionBuilderProvider {
 	public ExpressionBuilderProvider(EObject currentModelElement, boolean resolveDerived) {
 		this(currentModelElement, EsmModelAdapter.class, resolveDerived);
 	}
-	
+
 	public ExpressionBuilderProvider(EObject currentModelElement, Class<? extends EsmModelAdapter> modelAdapterClass, boolean resolveDerived) {
 		if (modelAdapter == null) {
 			ResourceSet esmResourceSet = currentModelElement.eResource().getResourceSet();
@@ -43,40 +43,38 @@ public class ExpressionBuilderProvider {
 				}
 			}
 			expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
-			expressionBuilder.setResolveDerived(resolveDerived);				
+			expressionBuilder.setResolveDerived(resolveDerived);
 		}
 	}
-	
+
 	public JqlExpressionBuilder getExpressionBuilder() {
 		return expressionBuilder;
 	}
 
 	public Expression createExpression(EntityType currentEntity, JqlExpression jqlExpression) {
-		return expressionBuilder.createExpression(
-				CreateExpressionArguments.builder()
-										 .withClazz(currentEntity)
-										 .withJqlExpression(jqlExpression)
-										 .build()
+		return expressionBuilder.createExpression(CreateExpressionArguments.builder()
+																		   .withClazz(currentEntity)
+																		   .withJqlExpression(jqlExpression)
+																		   .build()
 		);
 	}
 
 	public Expression createExpression(EntityType currentEntity, JqlExpression jqlExpression, ExpressionBuildingVariableResolver context) {
-		return expressionBuilder.createExpression(
-				CreateExpressionArguments.builder()
-										 .withClazz(currentEntity)
-										 .withJqlExpression(jqlExpression)
-										 .withContext(context)
-										 .build()
+		return expressionBuilder.createExpression(CreateExpressionArguments.builder()
+																		   .withClazz(currentEntity)
+																		   .withJqlExpression(jqlExpression)
+																		   .withContext(context)
+																		   .build()
 		);
 	}
 
-	
+
 	public EsmModelAdapter getModelAdapter() {
 		return modelAdapter;
 	}
-	
+
 	public TypeName getTypeName(NamespaceElement namespaceElement) {
 		return modelAdapter.buildTypeName(namespaceElement).get();
 	}
-	
+
 }
