@@ -37,8 +37,8 @@ import org.eclipse.sirius.tree.business.api.interaction.DTreeUserInteraction;
 import org.eclipse.sirius.tree.business.internal.dialect.common.tree.TreeRefreshContext;
 import org.eclipse.sirius.tree.business.internal.dialect.common.viewpoint.GlobalContext;
 import org.eclipse.sirius.tree.business.internal.helper.TreeHelper;
-import org.eclipse.sirius.tree.business.internal.metamodel.spec.DTreeItemSpec;
-import org.eclipse.sirius.tree.business.internal.metamodel.spec.DTreeSpec;
+import org.eclipse.sirius.tree.model.business.internal.spec.DTreeItemSpec;
+import org.eclipse.sirius.tree.model.business.internal.spec.DTreeSpec;
 import org.eclipse.sirius.tree.description.TreeDescription;
 import org.eclipse.sirius.tree.tools.internal.Messages;
 import org.eclipse.sirius.tree.ui.tools.internal.editor.DTreeEditor;
@@ -59,6 +59,7 @@ import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.operation.impl.OperationImpl;
 import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 
+@SuppressWarnings("restriction")
 public class ModelTreeEditor extends DTreeEditor {
 
 	public static final String ID = "hu.blackbelt.judo.jql.ide.eclipse.sirius.validation.ModelTreeEditor";
