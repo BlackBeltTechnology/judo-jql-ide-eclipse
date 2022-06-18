@@ -14,9 +14,20 @@
     <name>Judo :: Jql :: Ide :: JQL IDE Sirius Integration Tests</name>
     <description>Judo JQL IDE Sirius features tests</description>
 
-
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>tycho-surefire-plugin</artifactId>
+		        <version>${tycho-version}</version>
+                <!--
+                <configuration>
+                    <useUIHarness>true</useUIHarness>
+                    <useUIThread>true</useUIThread>
+                    <testRuntime>p2Installed</testRuntime>
+                </configuration>
+                -->
+            </plugin>
                 <plugin>
                     <groupId>org.eclipse.xtend</groupId>
                     <artifactId>xtend-maven-plugin</artifactId>
