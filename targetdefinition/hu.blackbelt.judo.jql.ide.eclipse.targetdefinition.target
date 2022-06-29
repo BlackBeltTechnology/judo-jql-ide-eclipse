@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <?pde?>
-<target includeMode="feature" name="hu.blackbelt.judo.jql.ide.eclipse.target" sequenceNumber="1656507992483">
+<target includeMode="feature" name="hu.blackbelt.judo.jql.ide.eclipse.target" sequenceNumber="1656520436560">
   <locations>
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
       <repository location="https://nexus.judo.technology/repository/p2/judo-epp-common/4.23.0.20220617_120427_1e370db3_develop"/>
@@ -36,13 +36,13 @@
     </location>    
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-	  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.1.20220629_130101_a1e14717_develop"/>
+	  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression/1.0.1.20220629_162820_56ca208c_develop"/>
 	  <unit id="hu.blackbelt.judo.meta.expression.feature.feature.group" version="0.0.0"/>
 	  <unit id="hu.blackbelt.judo.meta.expression.builder.jql.feature.feature.group" version="0.0.0"/>
     </location>
 
     <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
-	  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression-esm/1.0.1.20220629_130416_88ab7ec8_develop"/>
+	  <repository location="https://nexus.judo.technology/repository/p2/judo-meta-expression-esm/1.0.1.20220629_163140_38f6bd22_develop"/>
 	  <unit id="hu.blackbelt.judo.meta.expression.adapter.esm.feature.feature.group" version="0.0.0"/>
     </location>
 
