@@ -3,6 +3,7 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.model;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.UUID;
+import java.util.function.Function;
 
 import hu.blackbelt.judo.meta.expression.builder.jql.*;
 import org.eclipse.emf.common.util.URI;
@@ -24,10 +25,10 @@ public class ExpressionBuilderProvider {
 	protected EsmModelAdapter modelAdapter;
 
 	public ExpressionBuilderProvider(EObject currentModelElement, boolean resolveDerived) {
-		this(currentModelElement, EsmModelAdapter.class, resolveDerived);
+		this(currentModelElement, e -> new EsmModelAdapter(e, e), resolveDerived);
 	}
 
-	public ExpressionBuilderProvider(EObject currentModelElement, Class<? extends EsmModelAdapter> modelAdapterClass, boolean resolveDerived) {
+	public ExpressionBuilderProvider(EObject currentModelElement, Function<ResourceSet, EsmModelAdapter> esmModelProviderForResource, boolean resolveDerived) {
 		if (modelAdapter == null) {
 			ResourceSet esmResourceSet = currentModelElement.eResource().getResourceSet();
 			ExpressionModelResourceSupport expressionModelResourceSupport = ExpressionModelResourceSupport
@@ -35,12 +36,7 @@ public class ExpressionBuilderProvider {
 					.build();
 
 			synchronized (esmResourceSet) {
-				try {
-					Constructor<? extends EsmModelAdapter> constructor = modelAdapterClass.getConstructor(ResourceSet.class, ResourceSet.class);
-					modelAdapter = constructor.newInstance(esmResourceSet, esmResourceSet);
-				} catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-					throw new RuntimeException(e);
-				}
+				modelAdapter = esmModelProviderForResource.apply(esmResourceSet);
 			}
 			expressionBuilder = new JqlExpressionBuilder(modelAdapter, expressionModelResourceSupport.getResource());
 			expressionBuilder.setResolveDerived(resolveDerived);
