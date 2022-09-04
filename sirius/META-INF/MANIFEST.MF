@@ -30,13 +30,19 @@ Require-Bundle: org.eclipse.ui,
  org.eclipse.sirius.diagram.ui,
  org.eclipse.gmf.runtime.diagram.ui,
  org.eclipse.sirius.ecore.extender,
- org.eclipse.sirius.tree.ui
+ org.eclipse.sirius.tree.ui,
+ hu.blackbelt.judo.meta.expression.builder.jql,
+ hu.blackbelt.judo.meta.expression.model,
+ hu.blackbelt.judo.meta.expression.model.adapter.esm,
+ hu.blackbelt.judo.meta.expression.model.adapter.measure,
+ hu.blackbelt.judo.meta.measure.model
 Bundle-RequiredExecutionEnvironment: JavaSE-11
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy
 Import-Package: hu.blackbelt.judo.meta.expression,
  hu.blackbelt.judo.meta.expression.adapters,
  hu.blackbelt.judo.meta.expression.adapters.esm,
+ hu.blackbelt.judo.meta.expression.adapters.measure,
  hu.blackbelt.judo.meta.expression.builder.jql,
  hu.blackbelt.judo.meta.expression.constant,
  hu.blackbelt.judo.meta.expression.constant.util.builder,

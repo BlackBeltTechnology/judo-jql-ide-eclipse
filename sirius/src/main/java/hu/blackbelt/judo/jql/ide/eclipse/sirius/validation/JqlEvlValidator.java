@@ -43,6 +43,7 @@ public class JqlEvlValidator {
 							diagnostic.getMessage(), diagnostic.getLine(), diagnostic.getColumn()))
 					.collect(Collectors.joining(", "));
 		} catch (Exception e) {
+			e.printStackTrace(System.out);
 			error = e.getMessage();
 		}
 		return error;
