@@ -69,7 +69,7 @@
 
 
 		<epsilon-runtime-version>1.5.0</epsilon-runtime-version>
-		<epsilon-runtime-eclipse-version>1.4.0.20220629_124147_7f70e44e_develop</epsilon-runtime-eclipse-version>
+		<epsilon-runtime-eclipse-version>1.5.0.20220916_075622</epsilon-runtime-eclipse-version>
 		<src.dir>src/main/java</src.dir>
 
 		<maven.compiler.source>11</maven.compiler.source>
