@@ -78,7 +78,7 @@
 		<!--suppress UnresolvedMavenProperty -->
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
-		<judo-epp-common-version>4.23.0.20220617_120427_1e370db3_develop</judo-epp-common-version>
+		<judo-epp-common-version>4.23.0.20220919_071730</judo-epp-common-version>
         <judo-meta-esm-version>1.1.0.20220831_205922_ce084765_develop</judo-meta-esm-version>
         <judo-meta-measure-version>1.0.0.20220901_121041_607ea7b1_develop</judo-meta-measure-version>
 		<judo-meta-expression-version>1.0.1.20220902_155839_54554c59_develop</judo-meta-expression-version>
@@ -775,6 +775,7 @@
 							<serverId>ossrh</serverId>
 							<nexusUrl>https://oss.sonatype.org/</nexusUrl>
 							<autoReleaseAfterClose>true</autoReleaseAfterClose>
+							<stagingProgressTimeoutMinutes>15</stagingProgressTimeoutMinutes>
 						</configuration>
 					</plugin>
 
