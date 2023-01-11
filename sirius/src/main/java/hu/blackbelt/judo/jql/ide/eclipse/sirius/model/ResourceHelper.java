@@ -81,7 +81,11 @@ public class ResourceHelper {
 		Resource customResource = resourceSet.getResource(URI.createURI(key + CUSTOM_RESOURCE_POSTFIX), false);
 		if (customResource != null) {
 			EObject wrapper = customResource.getEObject("/");
-			return wrapper.eGet(wrapper.eClass().getEStructuralFeature("value"));
+			if (wrapper.eClass().getEStructuralFeature("value") != null) {
+				return wrapper.eGet(wrapper.eClass().getEStructuralFeature("value"));				
+			} else {
+				return null;				
+			}
 		} else {
 			return null;
 		}
