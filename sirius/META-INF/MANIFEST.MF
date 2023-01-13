@@ -36,7 +36,7 @@ Require-Bundle: org.eclipse.ui,
  hu.blackbelt.judo.meta.expression.model.adapter.esm,
  hu.blackbelt.judo.meta.expression.model.adapter.measure,
  hu.blackbelt.judo.meta.measure.model
-Bundle-RequiredExecutionEnvironment: JavaSE-11
+Bundle-RequiredExecutionEnvironment: JavaSE-17
 Automatic-Module-Name: hu.blackbelt.judo.jql.ide.eclipse.sirius
 Bundle-ActivationPolicy: lazy
 Import-Package: hu.blackbelt.judo.meta.expression,
