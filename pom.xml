@@ -70,7 +70,7 @@
 
 
 		<epsilon-runtime-version>1.5.1.20230104_095653_96994f3f_develop</epsilon-runtime-version>
-		<epsilon-runtime-eclipse-version>1.5.4.20230113_003321_afd2fef0_develop</epsilon-runtime-eclipse-version>
+		<epsilon-runtime-eclipse-version>1.5.4.20230120_152832_e1d8a015_develop</epsilon-runtime-eclipse-version>
 		<src.dir>src/main/java</src.dir>
 
 		<maven.compiler.source>17</maven.compiler.source>
@@ -80,11 +80,11 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
 		<judo-epp-common-version>4.26.0.20230112_142558_abc6093e_develop</judo-epp-common-version>
-        <judo-meta-esm-version>1.1.1.20230115_193320_7eb300f0_develop</judo-meta-esm-version>
-        <judo-meta-measure-version>1.0.2.20230115_193227_384fc999_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230115_193835_1fc051de_develop</judo-meta-expression-version>
-		<judo-meta-expression-esm-version>1.0.2.20230115_194157_c4918e9d_develop</judo-meta-expression-esm-version>
-        <judo-meta-jql-version>1.0.4.20230115_193316_aa9d08d8_develop</judo-meta-jql-version>
+        <judo-meta-esm-version>1.1.1.20230120_214113_268edad1_develop</judo-meta-esm-version>
+        <judo-meta-measure-version>1.0.2.20230120_221748_d79a178b_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230120_221931_7057000b_develop</judo-meta-expression-version>
+		<judo-meta-expression-esm-version>1.0.2.20230120_222236_751b6908_develop</judo-meta-expression-esm-version>
+        <judo-meta-jql-version>1.0.4.20230120_214128_7bc5a1e4_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.29.0</xtext-version>
