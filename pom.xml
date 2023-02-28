@@ -94,7 +94,7 @@
         <judo-meta-jql-version>1.0.4.20230228_040727_06f3a522_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
-		<xtext-version>2.29.0</xtext-version>
+		<xtext-version>2.30.0</xtext-version>
         <slf4j-version>1.7.36</slf4j-version>
         <surefire-version>3.0.0-M7</surefire-version>
 
