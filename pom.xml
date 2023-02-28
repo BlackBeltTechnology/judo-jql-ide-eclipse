@@ -80,11 +80,11 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
 		<judo-epp-common-version>4.26.0.20230112_142558_abc6093e_develop</judo-epp-common-version>
-        <judo-meta-esm-version>1.1.1.20230216_132639_2e2105e8_develop</judo-meta-esm-version>
-        <judo-meta-measure-version>1.0.2.20230207_042013_39921fb5_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230223_142148_3596885b_develop</judo-meta-expression-version>
-		<judo-meta-expression-esm-version>1.0.2.20230224_040753_995e4d60_develop</judo-meta-expression-esm-version>
-        <judo-meta-jql-version>1.0.4.20230131_040907_eb2d118a_develop</judo-meta-jql-version>
+        <judo-meta-esm-version>1.2.0.20230228_040744_1e4a76c9_develop</judo-meta-esm-version>
+        <judo-meta-measure-version>1.0.2.20230228_040731_5ecbbd4d_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230228_041012_47a8a00a_develop</judo-meta-expression-version>
+		<judo-meta-expression-esm-version>1.0.2.20230228_041528_3a29314d_develop</judo-meta-expression-esm-version>
+        <judo-meta-jql-version>1.0.4.20230228_040727_06f3a522_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.29.0</xtext-version>
