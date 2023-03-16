@@ -9,13 +9,13 @@ package hu.blackbelt.judo.jql.ide.eclipse.sirius.module;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -41,33 +41,33 @@ import hu.blackbelt.judo.meta.jql.ui.AbstractJqlDslUiModule;
  */
 public class SiriusJqlDslUiModule extends AbstractJqlDslUiModule {
 
-	public SiriusJqlDslUiModule(AbstractUIPlugin plugin) {
-		super(plugin);
-	}
+    public SiriusJqlDslUiModule(AbstractUIPlugin plugin) {
+        super(plugin);
+    }
 
-	@Override
-	public Class<? extends IContentProposalProvider> bindIContentProposalProvider() {
-		return SiriusJqlDslProposalProvider.class;
-	}
+    @Override
+    public Class<? extends IContentProposalProvider> bindIContentProposalProvider() {
+        return SiriusJqlDslProposalProvider.class;
+    }
 
-	@Override
-	public Class<? extends IContentAssistantFactory> bindIContentAssistantFactory() {
-		return JudoContentAssistantFactory.class;
-	}
+    @Override
+    public Class<? extends IContentAssistantFactory> bindIContentAssistantFactory() {
+        return JudoContentAssistantFactory.class;
+    }
 
-	public static class JudoContentAssistantFactory extends DefaultContentAssistantFactory {
-		@Override
-		protected void configureContentAssistant(ContentAssistant assistant, SourceViewerConfiguration configuration,
-				ISourceViewer sourceViewer) {
-			super.configureContentAssistant(assistant, configuration, sourceViewer);
-			assistant.setInformationControlCreator(new IInformationControlCreator() {
+    public static class JudoContentAssistantFactory extends DefaultContentAssistantFactory {
+        @Override
+        protected void configureContentAssistant(ContentAssistant assistant, SourceViewerConfiguration configuration,
+                ISourceViewer sourceViewer) {
+            super.configureContentAssistant(assistant, configuration, sourceViewer);
+            assistant.setInformationControlCreator(new IInformationControlCreator() {
 
-				@Override
-				public IInformationControl createInformationControl(Shell parent) {
-					return new DefaultInformationControl(parent, new HTMLTextPresenter(false));
-				}
-			});
-		}
-	}
+                @Override
+                public IInformationControl createInformationControl(Shell parent) {
+                    return new DefaultInformationControl(parent, new HTMLTextPresenter(false));
+                }
+            });
+        }
+    }
 
 }
