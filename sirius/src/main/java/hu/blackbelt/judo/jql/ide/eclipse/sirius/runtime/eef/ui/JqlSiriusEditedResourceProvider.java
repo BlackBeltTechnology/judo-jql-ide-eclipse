@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.jql.ide.eclipse.sirius.runtime.eef.ui;
 
+/*-
+ * #%L
+ * Judo :: Jql :: Model :: JQL IDE Sirius Integration
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -31,121 +51,121 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 
 public class JqlSiriusEditedResourceProvider implements IEditedResourceProvider {
 
-	@Inject
-	private Provider<XtextResourceSet> resourceSetProvider;
-	
-	@Inject
-	private IResourceFactory resourceFactory;
-	
-	@Inject
-	@Named(Constants.FILE_EXTENSIONS)
-	private String fileExtension;
+    @Inject
+    private Provider<XtextResourceSet> resourceSetProvider;
 
-	private CurrentPropertyCustomization currentPropertyCustomization;
+    @Inject
+    private IResourceFactory resourceFactory;
 
-	private XtextResourceSet resourceSet;
+    @Inject
+    @Named(Constants.FILE_EXTENSIONS)
+    private String fileExtension;
 
-	private Resource modelCopyResource;
+    private CurrentPropertyCustomization currentPropertyCustomization;
 
-	
-	private Resource selfPathResource;
-	private Set<Resource> customResources = new HashSet<>();
+    private XtextResourceSet resourceSet;
 
-	public JqlSiriusEditedResourceProvider(CurrentPropertyCustomization currentProperty, Injector injector) {
-		this.currentPropertyCustomization = currentProperty;
-		injector.injectMembers(this);
-	}
-	
-	@Override
-	public XtextResource createResource() {
-		resourceSet = resourceSetProvider.get();
-		resourceSet.setClasspathURIContext(getClass());
-		EObject model = getCurrentModelFromCurrentProperty();		
-		createModelCopyResource(model);
-		createSelfPathResource(model);
-		createCustomResources(model);
-		XtextResource xtextResource = createXtextResource();
-		addResources(resourceSet, xtextResource);		
-		
-		return xtextResource;
-	}
+    private Resource modelCopyResource;
 
-	private void createSelfPathResource(EObject model) {
-		selfPathResource = ResourceHelper.createCurrentElementPathResource(model, currentPropertyCustomization.getCurrentProperty(), resourceFactory);
-	}
 
-	private EObject getCurrentModelFromCurrentProperty() {
-		EObject model = currentPropertyCustomization.getCurrentProperty();
-		while (!(model.eContainer() == null || model instanceof Model)) {
-			model = model.eContainer();
-		}
-		return model;
-	}
-	
-	private void createModelCopyResource(EObject model) {
-		modelCopyResource = this.resourceFactory.createResource(URI.createURI("model_synthetic"));
-		Copier copier = new EcoreUtil.Copier(false, false);
-		EObject modelCopy = copier.copy(model);
-		copier.copyReferences();
-		modelCopyResource.getContents().add(modelCopy);
-	}
-	
-	private void createCustomResources(EObject model) {
-		customResources.clear();
-		if (currentPropertyCustomization.getLower() != null) {
-			customResources.add(ResourceHelper.createCustomResource("lower", currentPropertyCustomization.getLower(), resourceFactory));
-		}
-		if (currentPropertyCustomization.getUpper() != null) {
-			customResources.add(ResourceHelper.createCustomResource("upper", currentPropertyCustomization.getUpper(), resourceFactory));
-		}
-		if (currentPropertyCustomization.getType() != null) {
-			customResources.add(ResourceHelper.createCustomResource("type", currentPropertyCustomization.getType(), resourceFactory));
-		}
-	}
+    private Resource selfPathResource;
+    private Set<Resource> customResources = new HashSet<>();
 
-	private XtextResource createXtextResource() {
-		XtextResource xtextResource = (XtextResource) this.resourceFactory
-				.createResource(URI.createURI("jql_synthetic." + this.fileExtension));
-		return xtextResource;
-	}
+    public JqlSiriusEditedResourceProvider(CurrentPropertyCustomization currentProperty, Injector injector) {
+        this.currentPropertyCustomization = currentProperty;
+        injector.injectMembers(this);
+    }
 
-	private void addResources(XtextResourceSet resourceSet, 
-			XtextResource xtextResource) {
-		TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());
-		domain.getCommandStack().execute(new RecordingCommand(domain) {
-			@Override
-			protected void doExecute() {
-				resourceSet.getResources().add(xtextResource);
-				resourceSet.getResources().add(modelCopyResource);
-				resourceSet.getResources().add(selfPathResource);
-				resourceSet.getResources().addAll(customResources);
-			}
-		});
-	}
+    @Override
+    public XtextResource createResource() {
+        resourceSet = resourceSetProvider.get();
+        resourceSet.setClasspathURIContext(getClass());
+        EObject model = getCurrentModelFromCurrentProperty();
+        createModelCopyResource(model);
+        createSelfPathResource(model);
+        createCustomResources(model);
+        XtextResource xtextResource = createXtextResource();
+        addResources(resourceSet, xtextResource);
 
-	public Command refreshModel() {
-		EObject model = getCurrentModelFromCurrentProperty();
-		TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());		
-		Command command = new RecordingCommand(domain) {
-			@Override
-			protected void doExecute() {
-				resourceSet.getResources().remove(modelCopyResource);
-				resourceSet.getResources().remove(selfPathResource);
-				resourceSet.getResources().removeAll(customResources);
-				createModelCopyResource(model);
-				createSelfPathResource(model);
-				createCustomResources(model);
-				resourceSet.getResources().add(modelCopyResource);
-				resourceSet.getResources().add(selfPathResource);
-				resourceSet.getResources().addAll(customResources);
-			}
+        return xtextResource;
+    }
 
-		};
-		return command;		
-	}
+    private void createSelfPathResource(EObject model) {
+        selfPathResource = ResourceHelper.createCurrentElementPathResource(model, currentPropertyCustomization.getCurrentProperty(), resourceFactory);
+    }
 
-	public EObject getCurrentProperty() {
-		return currentPropertyCustomization.getCurrentProperty();
-	}
+    private EObject getCurrentModelFromCurrentProperty() {
+        EObject model = currentPropertyCustomization.getCurrentProperty();
+        while (!(model.eContainer() == null || model instanceof Model)) {
+            model = model.eContainer();
+        }
+        return model;
+    }
+
+    private void createModelCopyResource(EObject model) {
+        modelCopyResource = this.resourceFactory.createResource(URI.createURI("model_synthetic"));
+        Copier copier = new EcoreUtil.Copier(false, false);
+        EObject modelCopy = copier.copy(model);
+        copier.copyReferences();
+        modelCopyResource.getContents().add(modelCopy);
+    }
+
+    private void createCustomResources(EObject model) {
+        customResources.clear();
+        if (currentPropertyCustomization.getLower() != null) {
+            customResources.add(ResourceHelper.createCustomResource("lower", currentPropertyCustomization.getLower(), resourceFactory));
+        }
+        if (currentPropertyCustomization.getUpper() != null) {
+            customResources.add(ResourceHelper.createCustomResource("upper", currentPropertyCustomization.getUpper(), resourceFactory));
+        }
+        if (currentPropertyCustomization.getType() != null) {
+            customResources.add(ResourceHelper.createCustomResource("type", currentPropertyCustomization.getType(), resourceFactory));
+        }
+    }
+
+    private XtextResource createXtextResource() {
+        XtextResource xtextResource = (XtextResource) this.resourceFactory
+                .createResource(URI.createURI("jql_synthetic." + this.fileExtension));
+        return xtextResource;
+    }
+
+    private void addResources(XtextResourceSet resourceSet,
+            XtextResource xtextResource) {
+        TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());
+        domain.getCommandStack().execute(new RecordingCommand(domain) {
+            @Override
+            protected void doExecute() {
+                resourceSet.getResources().add(xtextResource);
+                resourceSet.getResources().add(modelCopyResource);
+                resourceSet.getResources().add(selfPathResource);
+                resourceSet.getResources().addAll(customResources);
+            }
+        });
+    }
+
+    public Command refreshModel() {
+        EObject model = getCurrentModelFromCurrentProperty();
+        TransactionalEditingDomain domain = TransactionUtil.getEditingDomain(currentPropertyCustomization.getCurrentProperty());
+        Command command = new RecordingCommand(domain) {
+            @Override
+            protected void doExecute() {
+                resourceSet.getResources().remove(modelCopyResource);
+                resourceSet.getResources().remove(selfPathResource);
+                resourceSet.getResources().removeAll(customResources);
+                createModelCopyResource(model);
+                createSelfPathResource(model);
+                createCustomResources(model);
+                resourceSet.getResources().add(modelCopyResource);
+                resourceSet.getResources().add(selfPathResource);
+                resourceSet.getResources().addAll(customResources);
+            }
+
+        };
+        return command;
+    }
+
+    public EObject getCurrentProperty() {
+        return currentPropertyCustomization.getCurrentProperty();
+    }
 
 }
