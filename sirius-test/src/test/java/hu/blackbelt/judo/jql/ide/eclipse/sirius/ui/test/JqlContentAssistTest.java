@@ -67,39 +67,39 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
 
     private DataFeature currentElement;
 
-    private Model testModel() { 
-    	BooleanType booleanType = BooleanTypeBuilder.create().withName("Boolean").build();
-    	StringType stringType = StringTypeBuilder.create().withName("String").build();
-    	TimestampType timestampType = TimestampTypeBuilder.create().withName("Timestamp").build();
-    	EnumerationType countryType = EnumerationTypeBuilder.create()
-    		.withName("Country")
-    		.withMembers(EnumerationMemberBuilder.create().withName("HU").withOrdinal(1).build(),
-    				EnumerationMemberBuilder.create().withName("RO").withOrdinal(3).build())
-    		.build();
-    	Package types = PackageBuilder.create().withName("types")
-    			.withElements(booleanType, stringType, countryType, timestampType).build();
-    	EntityType e1 = EntityTypeBuilder.create().withName("E1")
-			.withAttributes(
-					DataMemberBuilder.create().withName("boolean1").withDataType(booleanType).build(),
-					DataMemberBuilder.create().withName("country").withDataType(countryType).build()
-					).build();
-    	EntityType e2 = EntityTypeBuilder.create().withName("E2")
-    			.withAttributes(DataMemberBuilder.create().withName("boolean2").withDataType(booleanType).build()).build();
-    	EntityType e1Child = EntityTypeBuilder.create().withName("Child")
-    			.withGeneralizations(GeneralizationBuilder.create().withTarget(e1)).build();
-    	
-    	EntityType principalEntity = EntityTypeBuilder.create().withName("PrincipalEntity").build();
-    	TransferObjectType principalTo = TransferObjectTypeBuilder.create().withName("MTO1").withMappedEntity(principalEntity).build();
-    	ActorType actor =  ActorTypeBuilder.create().withName("Actor").withPrincipal(principalTo).build();
+    private Model testModel() {
+        BooleanType booleanType = BooleanTypeBuilder.create().withName("Boolean").build();
+        StringType stringType = StringTypeBuilder.create().withName("String").build();
+        TimestampType timestampType = TimestampTypeBuilder.create().withName("Timestamp").build();
+        EnumerationType countryType = EnumerationTypeBuilder.create()
+            .withName("Country")
+            .withMembers(EnumerationMemberBuilder.create().withName("HU").withOrdinal(1).build(),
+                    EnumerationMemberBuilder.create().withName("RO").withOrdinal(3).build())
+            .build();
+        Package types = PackageBuilder.create().withName("types")
+                .withElements(booleanType, stringType, countryType, timestampType).build();
+        EntityType e1 = EntityTypeBuilder.create().withName("E1")
+            .withAttributes(
+                    DataMemberBuilder.create().withName("boolean1").withDataType(booleanType).build(),
+                    DataMemberBuilder.create().withName("country").withDataType(countryType).build()
+                    ).build();
+        EntityType e2 = EntityTypeBuilder.create().withName("E2")
+                .withAttributes(DataMemberBuilder.create().withName("boolean2").withDataType(booleanType).build()).build();
+        EntityType e1Child = EntityTypeBuilder.create().withName("Child")
+                .withGeneralizations(GeneralizationBuilder.create().withTarget(e1)).build();
+
+        EntityType principalEntity = EntityTypeBuilder.create().withName("PrincipalEntity").build();
+        TransferObjectType principalTo = TransferObjectTypeBuilder.create().withName("MTO1").withMappedEntity(principalEntity).build();
+        ActorType actor =  ActorTypeBuilder.create().withName("Actor").withPrincipal(principalTo).build();
 
         Package package1 = PackageBuilder.create().withName("package1").withElements(
                 PackageBuilder.create().withName("package1_a").withElements(e1, e2, e1Child, principalEntity, principalTo, actor).build()).build();
         Package package2 = PackageBuilder.create().withName("package2").build();
 
-    	Model model = ModelBuilder.create().withName("demo").withElements(types, package1, package2).build();
-    	return model;
+        Model model = ModelBuilder.create().withName("demo").withElements(types, package1, package2).build();
+        return model;
     }
-    
+
     @BeforeEach
     public void createModel() {
         helper = new SiriusContentAssistTestSupport(testModel());
@@ -117,17 +117,17 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
     BiFunction<String, Integer, List<ICompletionProposal>> completionListSupplier = new BiFunction<String, Integer, List<ICompletionProposal>>() {
 
         @Override
-		public List<ICompletionProposal> apply(String text, Integer cursorPosition) {
+        public List<ICompletionProposal> apply(String text, Integer cursorPosition) {
             ICompletionProposal[] computeCompletionProposals;
-			try {
-				computeCompletionProposals = newBuilder().append(text).computeCompletionProposals(cursorPosition);
-				return Arrays.asList(computeCompletionProposals);
-			} catch (Exception e) {
-				throw new RuntimeException(e);
-			}
+            try {
+                computeCompletionProposals = newBuilder().append(text).computeCompletionProposals(cursorPosition);
+                return Arrays.asList(computeCompletionProposals);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         }
     };
-    
+
 
     @Test public void namespace() throws Exception {
         newBuilder().assertProposal("self");
@@ -135,7 +135,7 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
         newBuilder().append("de").assertProposal("demo");
         newBuilder().append("demo::").assertProposal("package1");
         newBuilder().append("demo::package1::").assertProposal("package1_a");
-        
+
     }
 
     @Test public void attribute() throws Exception {
@@ -148,10 +148,10 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
         super.initializeTypeProvider(set);
         Resource result = resourceFactory.createResource(URI.createURI("Test.jql"));
         try {
-			result.load(stream, null);
-		} catch (IOException e) {
-			throw new RuntimeException(e);
-		}
+            result.load(stream, null);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         set.getResources().add(result);
         XtextResource resource = (XtextResource) result;
         Resource modelResource = resource.getResourceSet().createResource(URI.createURI("model_synthetic"));
@@ -161,5 +161,5 @@ public class JqlContentAssistTest extends AbstractContentAssistTest {
         return resource;
     }
 
-	
+
 }
