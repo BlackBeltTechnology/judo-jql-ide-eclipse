@@ -82,6 +82,7 @@
 
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
+
 		<tycho-version>2.7.5</tycho-version>
 		<!--suppress UnresolvedMavenProperty -->
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
@@ -94,7 +95,7 @@
         <judo-meta-jql-version>1.0.4.20230324_114617_9ab032bf_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
-		<xtext-version>2.29.0</xtext-version>
+		<xtext-version>2.30.0</xtext-version>
         <slf4j-version>1.7.36</slf4j-version>
         <surefire-version>3.0.0-M7</surefire-version>
 
@@ -241,11 +242,7 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.8.1</version>
-					<configuration>
-						<source>17</source>
-						<target>17</target>
-					</configuration>
+					<version>3.10.1</version>
 				</plugin>
 
                 <plugin>
