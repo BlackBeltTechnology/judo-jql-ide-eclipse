@@ -32,7 +32,7 @@ import java.util.Map;
 import org.eclipse.epsilon.common.util.UriUtil;
 
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.contexts.EvlExecutionContext;
 import hu.blackbelt.epsilon.runtime.execution.exceptions.EvlScriptExecutionException;
 import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionException;
@@ -42,13 +42,13 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmUtils;
 
 public class EsmEpsilonJqlValidator {
 
-    public static void validateEsmJql(Log log,
+    public static void validateEsmJql(Logger log,
                                    EsmModel esmModel,
                                    URI scriptRoot) throws ScriptExecutionException, URISyntaxException, EsmModel.EsmValidationException {
         validateEsmJql(log, esmModel, scriptRoot, null, null);
     }
 
-    public static void validateEsmJql(Log log,
+    public static void validateEsmJql(Logger log,
                                    EsmModel esmModel,
                                    URI scriptRoot,
                                    Collection<String> expectedErrors,
