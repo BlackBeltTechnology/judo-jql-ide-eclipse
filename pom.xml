@@ -96,7 +96,7 @@
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.30.0</xtext-version>
-        <slf4j-version>1.7.36</slf4j-version>
+        <slf4j-version>2.0.7</slf4j-version>
         <surefire-version>3.0.0-M7</surefire-version>
 
 		<!-- Code Quality-->
