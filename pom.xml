@@ -76,8 +76,8 @@
 		<maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
 
 
-		<epsilon-runtime-version>1.5.1.20230826_185131_a85b1c29_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
-		<epsilon-runtime-eclipse-version>1.5.4.20230826_191153_3c485438_feature_JNG_5144_ReplaceLogger</epsilon-runtime-eclipse-version>
+		<epsilon-runtime-version>1.5.1.20230826_194510_c3f1e0d5_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
+		<epsilon-runtime-eclipse-version>1.5.4.20230826_203813_4b4a008e_feature_JNG_5144_ReplaceLogger</epsilon-runtime-eclipse-version>
 		<src.dir>src/main/java</src.dir>
 
 		<maven.compiler.source>17</maven.compiler.source>
@@ -88,11 +88,11 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
 		<judo-epp-common-version>4.28.0.20230816_170803_6fcb8b9d_develop</judo-epp-common-version>
-        <judo-meta-esm-version>1.2.0.20230826_191620_4684bb70_feature_JNG_5144_ReplaceLogger</judo-meta-esm-version>
-        <judo-meta-measure-version>1.0.2.20230826_191548_1a2584b1_feature_JNG_5144_ReplaceLogger</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20230826_191752_e2e22111_feature_JNG_5144_ReplaceLogger</judo-meta-expression-version>
-		<judo-meta-expression-esm-version>1.0.2.20230826_192259_e614773e_feature_JNG_5144_ReplaceLogger</judo-meta-expression-esm-version>
-        <judo-meta-jql-version>1.0.4.20230826_184322_8fd39501_feature_JNG_5144_ReplaceLogger</judo-meta-jql-version>
+        <judo-meta-esm-version>1.2.0.20230826_204147_6df0bb78_feature_JNG_5144_ReplaceLogger</judo-meta-esm-version>
+        <judo-meta-measure-version>1.0.2.20230826_204132_4d6b784d_feature_JNG_5144_ReplaceLogger</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20230826_204333_9d93f318_feature_JNG_5144_ReplaceLogger</judo-meta-expression-version>
+		<judo-meta-expression-esm-version>1.0.2.20230826_204907_458d3ed1_feature_JNG_5144_ReplaceLogger</judo-meta-expression-esm-version>
+        <judo-meta-jql-version>1.0.4.20230826_200425_1b4fabf3_feature_JNG_5144_ReplaceLogger</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.30.0</xtext-version>
