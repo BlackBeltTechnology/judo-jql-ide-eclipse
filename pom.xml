@@ -90,10 +90,10 @@
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
 		<judo-epp-common-version>4.28.0.20230911_125338_37ffc630_develop</judo-epp-common-version>
-        <judo-meta-esm-version>1.2.0.20230914_115828_ffaafa18_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.2.0.20230920_125227_b75a4f90_develop</judo-meta-esm-version>
         <judo-meta-measure-version>1.0.2.20230914_115807_28ac04d4_develop</judo-meta-measure-version>
 		<judo-meta-expression-version>1.0.5.20230914_120444_e93ff49a_develop</judo-meta-expression-version>
-		<judo-meta-expression-esm-version>1.0.2.20230914_120838_9ad9df9d_develop</judo-meta-expression-esm-version>
+		<judo-meta-expression-esm-version>1.0.2.20230921_040735_3a59aee2_develop</judo-meta-expression-esm-version>
         <judo-meta-jql-version>1.0.4.20230914_115201_5b41d5eb_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
