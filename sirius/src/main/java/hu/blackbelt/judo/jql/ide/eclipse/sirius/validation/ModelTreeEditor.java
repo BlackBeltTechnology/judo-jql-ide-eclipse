@@ -109,9 +109,10 @@ public class ModelTreeEditor extends DTreeEditor {
             URI aird = findAird((FileEditorInput) input);
             createAnOpenSession(aird);
             DRepresentationDescriptor representationDescriptor = findRepresentationDescriptor(aird);
-            super.init(site, new MySessionEditorInput((FileEditorInput) input, aird,
-                    EcoreUtil.getURI(representationDescriptor), "Model Tree", session));
-
+            if (representationDescriptor != null) {
+                super.init(site, new MySessionEditorInput((FileEditorInput) input, aird,
+                        EcoreUtil.getURI(representationDescriptor), "Model Tree", session));
+            }
         } else if (input instanceof SessionEditorInput) {
             super.init(site, input);
         }
@@ -123,11 +124,16 @@ public class ModelTreeEditor extends DTreeEditor {
     }
 
     private DRepresentationDescriptor findRepresentationDescriptor(URI aird) {
+        DRepresentationDescriptor representationDescriptor = null;
         IFile file = ResourcesPlugin.getWorkspace().getRoot().getFile(new Path(aird.toPlatformString(true)));
-        DAnalysis root = (DAnalysis) session.getSessionResource().getContents().get(0);
-        DView dView = root.getOwnedViews().get(0);
-        DRepresentationDescriptor representationDescriptor = dView.getOwnedRepresentationDescriptors().stream()
-                .filter(descriptor -> descriptor.getDescription().getName().equals("ModelTree")).findFirst().get();
+        if (session.getSessionResource().getContents().size() > 0) {
+            DAnalysis root = (DAnalysis) session.getSessionResource().getContents().get(0);
+            if (root.getOwnedViews().size() > 0) {
+                DView dView = root.getOwnedViews().get(0);
+                representationDescriptor = dView.getOwnedRepresentationDescriptors().stream()
+                        .filter(descriptor -> descriptor.getDescription().getName().equals("ModelTree")).findFirst().get();
+            }
+        }
         return representationDescriptor;
     }
 
