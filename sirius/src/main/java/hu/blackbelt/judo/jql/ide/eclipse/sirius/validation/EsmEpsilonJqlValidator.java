@@ -81,6 +81,8 @@ public class EsmEpsilonJqlValidator {
                     EvlExecutionContext.evlExecutionContextBuilder()
                             .source(UriUtil.resolve("esmjql.evl", scriptRoot))
                             .expectedErrors(expectedErrors)
+                            // TODO: https://github.com/eclipse/epsilon/issues/133
+                            .parallel(false)
                             .expectedWarnings(expectedWarnings)
                             .build());
         } catch (EvlScriptExecutionException ex) {

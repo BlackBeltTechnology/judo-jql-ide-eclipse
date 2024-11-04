@@ -89,6 +89,7 @@
 		<!--suppress UnresolvedMavenProperty -->
 		<logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 		<logback-version>1.5.12</logback-version>
+		<lombok-version>1.18.34</lombok-version>
 
 		<judo-epp-common-version>4.29.0.20240410_065423_a90724bb_develop</judo-epp-common-version>
         <judo-meta-esm-version>1.2.0.20241113_173937_86754c01_develop</judo-meta-esm-version>
@@ -329,7 +330,7 @@
 						<dependency>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
-							<version>1.18.24</version>
+							<version>${lombok-version}</version>
 						</dependency>
 					</dependencies>
 				</plugin>
@@ -661,7 +662,7 @@
 			<dependency>
 				<groupId>fr.jmini.ecentral</groupId>
 				<artifactId>eclipse-platform-dependencies</artifactId>
-				<version>4.18</version>
+				<version>4.32</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -698,16 +699,29 @@
 			<artifactId>logback-classic</artifactId>
 			<scope>provided</scope>
 		</dependency>
-		
+		<!--
 		<dependency>
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
+			<version>33.3.0-jre</version>
+		</dependency>
+		-->
+		<dependency>
+			<groupId>com.google.inject</groupId>
+			<artifactId>guice</artifactId>
+			<version>5.1.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>30.0-jre</version>
 		</dependency>
 
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-			<version>1.18.24</version>
+			<version>${lombok-version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
