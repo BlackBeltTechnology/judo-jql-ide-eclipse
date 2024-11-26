@@ -82,6 +82,7 @@ public class EsmEpsilonJqlValidator {
                             .source(UriUtil.resolve("esmjql.evl", scriptRoot))
                             .expectedErrors(expectedErrors)
                             .expectedWarnings(expectedWarnings)
+                            .parallel(true)
                             .build());
         } catch (EvlScriptExecutionException ex) {
             log.error("EVL validation failed: " + ex.getMessage() +
