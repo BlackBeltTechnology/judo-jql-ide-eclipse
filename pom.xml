@@ -78,8 +78,8 @@
 		<maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
 
 
-		<epsilon-runtime-version>1.5.1.20241126_215218_2124427f_feature_JNG_5995_UpdateEclipse</epsilon-runtime-version>
-		<epsilon-runtime-eclipse-version>1.5.4.20241126_215432_dce4b39a_feature_JNG_5995_UpdateEclipse</epsilon-runtime-eclipse-version>
+		<epsilon-runtime-version>1.5.1.20241127_155259_a22f4926_develop</epsilon-runtime-version>
+		<epsilon-runtime-eclipse-version>1.5.4.20241127_155528_da5f3f6f_develop</epsilon-runtime-eclipse-version>
 		<src.dir>src/main/java</src.dir>
 
 		<maven.compiler.source>17</maven.compiler.source>
@@ -91,12 +91,12 @@
 		<logback-version>1.5.12</logback-version>
 		<lombok-version>1.18.34</lombok-version>
 
-		<judo-epp-common-version>4.33.0.20241102_103326_c584a408_feature_JNG_5995_UpdateEclipse</judo-epp-common-version>
-        <judo-meta-esm-version>1.2.0.20241126_220015_07de83d2_feature_JNG_5995_UpdateEclipse</judo-meta-esm-version>
-        <judo-meta-measure-version>1.0.2.20241126_215945_a8cc232f_feature_JNG_5995_UpdateEclipse</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20241126_220238_13274e01_feature_JNG_5995_UpdateEclipse</judo-meta-expression-version>
-		<judo-meta-expression-esm-version>1.0.2.20241126_220534_40c34ec7_feature_JNG_5995_UpdateEclipse</judo-meta-expression-esm-version>
-        <judo-meta-jql-version>1.0.4.20241126_215231_4a7cf136_feature_JNG_5995_UpdateEclipse</judo-meta-jql-version>
+		<judo-epp-common-version>4.29.0.20240410_065423_a90724bb_develop</judo-epp-common-version>
+        <judo-meta-esm-version>1.2.0.20241127_160030_a359c7d9_develop</judo-meta-esm-version>
+        <judo-meta-measure-version>1.0.2.20241127_160030_eac4514f_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20241127_160639_de7df27f_develop</judo-meta-expression-version>
+		<judo-meta-expression-esm-version>1.0.2.20241127_160934_1cef0fda_develop</judo-meta-expression-esm-version>
+        <judo-meta-jql-version>1.0.4.20241127_155539_281b7ba5_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.30.0</xtext-version>
