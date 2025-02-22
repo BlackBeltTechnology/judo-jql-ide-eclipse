@@ -92,11 +92,11 @@
 		<lombok-version>1.18.34</lombok-version>
 
 		<judo-epp-common-version>4.33.0.20241127_230009_11b7d34a_develop</judo-epp-common-version>
-        <judo-meta-esm-version>1.2.0.20250221_042027_3582ec67_develop</judo-meta-esm-version>
-        <judo-meta-measure-version>1.0.2.20250221_042126_0056048f_develop</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20250221_042820_5969a12e_develop</judo-meta-expression-version>
-		<judo-meta-expression-esm-version>1.0.2.20250221_043207_df1bd9d8_develop</judo-meta-expression-esm-version>
-        <judo-meta-jql-version>1.0.4.20241127_233906_fda2e24e_develop</judo-meta-jql-version>
+        <judo-meta-esm-version>1.2.0.20250222_040632_f239deeb_develop</judo-meta-esm-version>
+        <judo-meta-measure-version>1.0.2.20250222_040644_be0843f8_develop</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20250222_041137_c751bf6e_develop</judo-meta-expression-version>
+		<judo-meta-expression-esm-version>1.0.2.20250222_041453_dd2c0082_develop</judo-meta-expression-esm-version>
+        <judo-meta-jql-version>1.0.4.20250222_040637_1cddfa73_develop</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.30.0</xtext-version>
