@@ -92,11 +92,11 @@
 		<lombok-version>1.18.34</lombok-version>
 
 		<judo-epp-common-version>4.35.0.20250602_084007_7078e337_feature_JNG_6310_UpdateEpsilon</judo-epp-common-version>
-        <judo-meta-esm-version>1.2.0.20250604_122338_694a17ac_feature_JNG_6310_UpdateEpsilon</judo-meta-esm-version>
-        <judo-meta-measure-version>1.0.2.20250604_122314_329f7951_feature_JNG_6310_UpdateEpsilon</judo-meta-measure-version>
-		<judo-meta-expression-version>1.0.5.20250604_122743_444b6c8f_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
-		<judo-meta-expression-esm-version>1.0.2.20250604_123036_7812b1f3_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-esm-version>
-        <judo-meta-jql-version>1.0.4.20250604_010324_c0fd26d0_feature_JNG_6310_UpdateEpsilon</judo-meta-jql-version>
+        <judo-meta-esm-version>1.2.0.20250604_124539_2f70b2bb_feature_JNG_6310_UpdateEpsilon</judo-meta-esm-version>
+        <judo-meta-measure-version>1.0.2.20250604_124622_fab5952e_feature_JNG_6310_UpdateEpsilon</judo-meta-measure-version>
+		<judo-meta-expression-version>1.0.5.20250604_124912_e331eaf4_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-version>
+		<judo-meta-expression-esm-version>1.0.2.20250604_125212_38f11024_feature_JNG_6310_UpdateEpsilon</judo-meta-expression-esm-version>
+        <judo-meta-jql-version>1.0.4.20250604_124601_c0e586a3_feature_JNG_6310_UpdateEpsilon</judo-meta-jql-version>
 
 		<!-- Xtend / Xcore -->
 		<xtext-version>2.39.0</xtext-version>
