@@ -32,6 +32,14 @@ Key facts:
 
 - [test/pom.xml](test/pom.xml): JUnit 5 integration tests validating JQL expressions against the Northwind ESM model using Epsilon validators
 
+## Depends on
+
+- [judo-meta-esm](../../models/judo-meta-esm): models/judo-meta-esm
+- [judo-meta-expression](../../models/judo-meta-expression): models/judo-meta-expression
+- [judo-meta-expression-esm](../../models/judo-meta-expression-esm): models/judo-meta-expression-esm
+- [judo-meta-jql](../../models/judo-meta-jql): models/judo-meta-jql
+- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+
 ## Optional
 
 - [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD build pipeline
