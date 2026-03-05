@@ -1,0 +1,49 @@
+# Judo JQL IDE Eclipse
+
+> Eclipse IDE plugin for the JUDO Query Language (JQL) — provides an Xtext-based JQL editor embedded in Sirius visual modeling diagrams with content assist, validation, and code completion.
+
+Key facts:
+- Java 21, Maven 3.5.4+ with Tycho 4.0.13 (Eclipse plugin build)
+- Multi-module project: 4 modules (sirius plugin, feature, P2 site, tests)
+- Xtext 2.39.0 DSL framework, Eclipse Sirius visual modeling, Eclipse EEF properties widgets
+- Queries the JUDO Entity Service Model (ESM) metamodel via JQL expressions
+- Validation via Xtext validators and Epsilon EVL constraint scripts
+- Google Guice 5.1 dependency injection, Eclipse EMF/Ecore metamodel framework
+- OSGi bundle with Tycho build — dependencies resolved from MANIFEST.MF, not pom.xml
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [README.md](README.md): Project overview, architecture diagrams, build instructions, and Maven settings
+- [AGENTS.md](AGENTS.md): Developer guide with build commands, directory structure, technology stack, and coding conventions
+- [CONTRIBUTING.md](CONTRIBUTING.md): Development setup and PR guidelines
+- [CI Flow](.github/CIFLOW.md): Branch strategy, version numbering, GitHub Actions workflows
+
+## Modules — Plugin
+
+- [sirius/META-INF/MANIFEST.MF](sirius/META-INF/MANIFEST.MF): Main Eclipse plugin — JQL text editor embedded in Sirius, content assist providers, validators, EEF property widgets, Guice DI modules
+
+## Modules — Packaging
+
+- [feature/feature.xml](feature/feature.xml): Eclipse feature wrapping the sirius plugin for P2 installation
+- [site/category.xml](site/category.xml): P2 update site aggregating the feature for Eclipse "Install New Software"
+
+## Modules — Test
+
+- [test/pom.xml](test/pom.xml): JUnit 5 integration tests validating JQL expressions against the Northwind ESM model using Epsilon validators
+
+## Depends on
+
+- [judo-meta-esm](../../models/judo-meta-esm): ESM metamodel — business entities, operations, access points, and UI structures
+- [judo-meta-expression](../../models/judo-meta-expression): Expression metamodel — type-safe numeric, string, temporal, and collection expressions
+- [judo-meta-expression-esm](../../models/judo-meta-expression-esm): Bridges Expression metamodel with ESM for expression evaluation and validation
+- [judo-meta-jql](../../models/judo-meta-jql): JQL metamodel — Xtext-based declarative query language
+- [epsilon-runtime](../../tools/epsilon-runtime): Eclipse Epsilon runtime for Maven and OSGi environments
+
+## Optional
+
+- [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD build pipeline
+- [.github/workflows/release.yml](.github/workflows/release.yml): Release workflow
+- [LICENSE.txt](LICENSE.txt): Eclipse Public License 2.0 text
+- [logback-test.xml](logback-test.xml): Shared test logging configuration
+- [pom.xml](pom.xml): Parent POM with Tycho build config, P2 repository declarations, dependency management
