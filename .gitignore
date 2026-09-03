@@ -2,3 +2,5 @@
 .claude/skills/openspec-*.md
 .gemini
 .agent
+**/target
+**/.flattened-pom.xml
