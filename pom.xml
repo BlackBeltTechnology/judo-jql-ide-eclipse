@@ -169,6 +169,24 @@
 				<groupId>org.eclipse.tycho</groupId>
 				<artifactId>target-platform-configuration</artifactId>
 				<version>${tycho-version}</version>
+				<configuration>
+					<filters>
+						<!--
+							org.eclipse.core.runtime is a split package (equinox.common, core.runtime, equinox.registry).
+							On a flat (surefire) classpath all of them must be signed with the same certificate,
+							otherwise "signer information does not match" SecurityException is thrown.
+							The epsilon-runtime site ships a newer equinox.common (2025-12, new cert), so keep the
+							one matching the core.runtime / registry release coming from epp-commons.
+						-->
+						<filter>
+							<type>eclipse-plugin</type>
+							<id>org.eclipse.equinox.common</id>
+							<restrictTo>
+								<versionRange>[3.20.0,3.20.1)</versionRange>
+							</restrictTo>
+						</filter>
+					</filters>
+				</configuration>
 			</plugin>
 
 			<plugin>
