@@ -167,6 +167,7 @@ mvn clean install -P update-category-versions -f site/pom.xml
 5. **JVM config** in `.mvn/jvm.config` opens Java module internals (java.base) for reflection, required by the EMF/Epsilon runtime.
 6. **Content assist providers** follow a collector pattern: `ProposalCollector<T>` implementations (`FeatureProposalCollector`, `FunctionProposalCollector`, `NamespaceElementProposalCollector`) gather proposals from the ESM model.
 7. **Guice injector** is created in `Activator.start()` by mixing `SiriusJqlDslRuntimeModule` + `SharedStateModule` + `SiriusJqlDslUiModule`.
+8. **Split package `org.eclipse.core.runtime` + jar signing** — `test/` runs on a flat surefire classpath, so `equinox.common`, `core.runtime`, `equinox.registry` must carry the SAME Eclipse signing cert, else `SecurityException: signer information does not match`. Root `pom.xml` `target-platform-configuration` filter pins `org.eclipse.equinox.common` to `[3.20.0,3.20.1)` (epp-commons release; epsilon-runtime site ships newer 3.20.300 with new cert). `test/pom.xml` excludes Maven Central `org.eclipse.platform:org.eclipse.equinox.common` (via xtext). When bumping epp-commons to a new Eclipse release, move the filter range with it.
 
 ## Related Documentation
 
