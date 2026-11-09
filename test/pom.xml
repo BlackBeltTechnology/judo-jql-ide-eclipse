@@ -19,6 +19,13 @@
 			<artifactId>hu.blackbelt.judo.jql.ide.eclipse.sirius</artifactId>
 			<version>${project.version}</version>
 			<scope>test</scope>
+			<exclusions>
+				<!-- Maven Central copy (via xtext) is signed with a different cert than the p2 org.eclipse.core.runtime bundles -->
+				<exclusion>
+					<groupId>org.eclipse.platform</groupId>
+					<artifactId>org.eclipse.equinox.common</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 
 		<dependency>
