@@ -88,7 +88,7 @@ judo-jql-ide-eclipse/
 - **Maven 3.5.4+** with Maven wrapper (`./mvnw`)
 - **Tycho 4.0.13** — Maven plugin for building Eclipse plugins, features, and P2 sites
 - **JUnit 5** (Jupiter 5.7.1) — testing framework
-- **JaCoCo 0.8.12** — code coverage
+- **JaCoCo 0.8.16** — code coverage
 - **Flatten Maven Plugin** — CI-friendly `${revision}` version resolution
 - **Logback 1.5.12** / SLF4J 2.0.16 — logging
 
